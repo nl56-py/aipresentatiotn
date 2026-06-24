@@ -1,0 +1,1933 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>From Mind to Machine: The Evolution of AI</title>
+    <!-- Import Premium Fonts from Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* CSS variables for uniform color palettes and styling tokens */
+        :root {
+            --bg-gradient: radial-gradient(circle at 50% 50%, #0c1a30, #040916);
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --accent-cyan: #00f2fe;
+            --accent-blue: #3b82f6;
+            --accent-purple: #c084fc;
+            --accent-green: #34d399;
+            --glass-bg: rgba(15, 23, 42, 0.6);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --card-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.5);
+            --transition-speed: 0.5s;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-gradient);
+            color: var(--text-primary);
+            overflow: hidden;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            user-select: none;
+        }
+
+        /* Ambient floating glow circles in background */
+        .ambient-glow {
+            position: absolute;
+            width: 45vw;
+            height: 45vw;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(59, 130, 246, 0.15) 0%, rgba(0, 0, 0, 0) 70%);
+            z-index: 1;
+            pointer-events: none;
+            filter: blur(100px);
+            animation: floatGlow 25s infinite ease-in-out;
+        }
+
+        .glow-1 {
+            top: -10%;
+            left: -10%;
+            animation-delay: 0s;
+        }
+
+        .glow-2 {
+            bottom: -10%;
+            right: -10%;
+            background: radial-gradient(circle, rgba(168, 85, 247, 0.12) 0%, rgba(0, 0, 0, 0) 70%);
+            animation-delay: -6s;
+        }
+
+        @keyframes floatGlow {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(4%, 4%) scale(1.08); }
+        }
+
+        /* Presentation Container */
+        #presentation-viewport {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2;
+        }
+
+        .slide-deck {
+            position: relative;
+            width: 92%;
+            max-width: 1400px;
+            height: 85%;
+            max-height: 900px;
+            perspective: 1500px;
+        }
+
+        /* Individual Slides */
+        .slide {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateX(80px) scale(0.97);
+            transition: opacity var(--transition-speed) cubic-bezier(0.16, 1, 0.3, 1),
+                        visibility var(--transition-speed) cubic-bezier(0.16, 1, 0.3, 1),
+                        transform var(--transition-speed) cubic-bezier(0.16, 1, 0.3, 1);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: flex-start;
+            background: var(--glass-bg);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid var(--glass-border);
+            border-radius: 28px;
+            box-shadow: var(--card-shadow);
+            padding: 50px;
+            z-index: 10;
+        }
+
+        /* Active Slide state */
+        .slide.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(0) scale(1);
+            z-index: 20;
+        }
+
+        /* Previous Slide state */
+        .slide.prev {
+            opacity: 0;
+            visibility: hidden;
+            transform: translateX(-80px) scale(0.97);
+            z-index: 5;
+        }
+
+        /* Slide layout wrappers to ensure proper gaps and centering */
+        .slide-header {
+            margin-bottom: 28px;
+            width: 100%;
+        }
+
+        .slide-body {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            flex-grow: 1;
+            justify-content: flex-start;
+            gap: 24px;
+        }
+
+        /* Grid layouts for side-by-side content */
+        .slide-layout-split {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 40px;
+            width: 100%;
+            align-items: center;
+        }
+
+        .slide-layout-centered {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            width: 100%;
+            height: 100%;
+            margin-top: auto;
+            margin-bottom: auto;
+        }
+
+        /* Typography with larger responsive sizing */
+        h1, h2, h3, h4 {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 800;
+            line-height: 1.2;
+            letter-spacing: -0.02em;
+        }
+
+        .slide h2 {
+            font-size: clamp(2.2rem, 3.8vw, 3.2rem);
+            background: linear-gradient(120deg, #ffffff 40%, var(--accent-cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 2px 12px rgba(0, 242, 254, 0.15);
+        }
+
+        .slide h3 {
+            font-size: clamp(1.4rem, 2.5vw, 1.8rem);
+            margin-bottom: 12px;
+            color: var(--text-primary);
+        }
+
+        .slide h4 {
+            font-size: clamp(1.2rem, 2.2vw, 1.5rem);
+            color: var(--accent-cyan);
+        }
+
+        p {
+            font-size: clamp(1.05rem, 1.8vw, 1.35rem);
+            line-height: 1.6;
+            color: var(--text-secondary);
+        }
+
+        /* Floating styles of the text and sections */
+        .float-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            animation: floatElement 6s ease-in-out infinite;
+            transition: border-color 0.3s, background 0.3s;
+            width: 100%;
+        }
+
+        .float-card:hover {
+            border-color: rgba(0, 242, 254, 0.35);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        @keyframes floatElement {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+
+        /* Staggered lists and details */
+        ul {
+            list-style: none;
+        }
+
+        li {
+            position: relative;
+            margin-bottom: 16px;
+            padding-left: 28px;
+            font-size: clamp(1.05rem, 1.8vw, 1.35rem);
+            color: var(--text-primary);
+            line-height: 1.5;
+        }
+
+        li::before {
+            content: "✦";
+            position: absolute;
+            left: 0;
+            color: var(--accent-cyan);
+            font-weight: bold;
+        }
+
+        .highlight-blue {
+            color: var(--accent-blue);
+            font-weight: 600;
+        }
+
+        .highlight-cyan {
+            color: var(--accent-cyan);
+            font-weight: 600;
+        }
+
+        .highlight-purple {
+            color: var(--accent-purple);
+            font-weight: 600;
+        }
+
+        .meta-text {
+            font-size: clamp(0.75rem, 1.4vw, 0.95rem);
+            color: var(--accent-blue);
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            margin-bottom: 8px;
+            font-weight: 700;
+            display: inline-block;
+        }
+
+        /* Image handling - prevent overlap, proper scaling */
+        .image-container {
+            position: relative;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .slide-img {
+            max-width: 100%;
+            max-height: 480px;
+            object-fit: contain;
+            border-radius: 16px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            transition: transform 0.4s ease;
+        }
+
+        .slide-img:hover {
+            transform: scale(1.03);
+        }
+
+        /* Responsive Grid for cards */
+        .cards-grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px;
+            width: 100%;
+        }
+
+        .cards-grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            width: 100%;
+        }
+
+        .cards-grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            width: 100%;
+        }
+
+        /* Flex wrap grid for multiple certs */
+        .cert-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            width: 100%;
+        }
+
+        .cert-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .cert-card:hover {
+            border-color: var(--accent-cyan);
+            transform: scale(1.02);
+        }
+
+        .cert-card img {
+            max-height: 180px;
+            width: auto;
+            object-fit: contain;
+            border-radius: 8px;
+            margin-bottom: 12px;
+        }
+
+        .cert-title {
+            font-size: clamp(0.9rem, 1.5vw, 1.1rem);
+            font-weight: 700;
+            text-align: center;
+            color: var(--text-primary);
+        }
+
+        /* Timeline table styles with bigger fonts */
+        .timeline-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: clamp(0.95rem, 1.6vw, 1.15rem);
+        }
+
+        .timeline-table th {
+            text-align: left;
+            border-bottom: 2px solid rgba(255,255,255,0.12);
+            padding: 14px;
+            color: var(--accent-cyan);
+            font-weight: 700;
+            font-size: clamp(1rem, 1.8vw, 1.25rem);
+        }
+
+        .timeline-table td {
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            padding: 14px;
+            color: var(--text-primary);
+        }
+
+        .timeline-year {
+            font-weight: 800;
+            color: var(--accent-blue);
+        }
+
+        /* Matrix table styles with bigger fonts */
+        .matrix-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: clamp(0.85rem, 1.5vw, 1.05rem);
+        }
+
+        .matrix-table th {
+            text-align: left;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 12px;
+            color: var(--accent-cyan);
+            font-weight: 700;
+        }
+
+        .matrix-table td {
+            border: 1px solid rgba(255,255,255,0.08);
+            padding: 12px;
+        }
+
+        /* Navigation Overlays & Progress Controls */
+        #progress-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.05);
+            z-index: 100;
+        }
+
+        #progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent-blue), var(--accent-cyan), var(--accent-purple));
+            box-shadow: 0 0 10px rgba(0, 242, 254, 0.5);
+            transition: width 0.3s ease;
+        }
+
+        .controls {
+            position: absolute;
+            bottom: 30px;
+            right: 40px;
+            display: flex;
+            gap: 15px;
+            z-index: 100;
+        }
+
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: var(--text-primary);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s;
+            outline: none;
+            font-size: 1.1rem;
+        }
+
+        .nav-btn:hover {
+            background: rgba(0, 242, 254, 0.12);
+            border-color: var(--accent-cyan);
+            color: var(--accent-cyan);
+            box-shadow: 0 0 15px rgba(0, 242, 254, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .nav-btn:active {
+            transform: translateY(1px);
+        }
+
+        #slide-counter {
+            position: absolute;
+            bottom: 40px;
+            left: 50px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 1.05rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            z-index: 100;
+        }
+
+        /* Fragment support for progressive animations inside slide */
+        .fragment {
+            opacity: 0;
+            transform: translateY(15px);
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+
+        .fragment.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Help dialog overlay */
+        #help-btn {
+            position: absolute;
+            top: 25px;
+            right: 30px;
+            z-index: 100;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-secondary);
+            cursor: pointer;
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 20px;
+            padding: 6px 14px;
+            background: rgba(255,255,255,0.02);
+            transition: all 0.3s;
+        }
+
+        #help-btn:hover {
+            color: var(--accent-cyan);
+            border-color: var(--accent-cyan);
+            background: rgba(0,242,254,0.05);
+        }
+
+        #help-modal {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.9);
+            width: 380px;
+            padding: 30px;
+            background: rgba(11, 22, 44, 0.95);
+            backdrop-filter: blur(25px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+            z-index: 200;
+            display: none;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        #help-modal.open {
+            display: flex;
+            transform: translate(-50%, -50%) scale(1);
+            animation: modalFadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: translate(-50%, -50%) scale(0.9); }
+            to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+        }
+
+        #help-modal h4 {
+            color: var(--accent-cyan);
+            margin-bottom: 5px;
+        }
+
+        #help-modal p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        #help-close {
+            background: var(--accent-blue);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        /* Content scroll override for slide boxes */
+        .content-scroll {
+            overflow-y: auto;
+            max-height: 520px;
+            padding-right: 15px;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(255,255,255,0.15) transparent;
+        }
+
+        .content-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .content-scroll::-webkit-scrollbar-thumb {
+            background-color: rgba(255,255,255,0.2);
+            border-radius: 3px;
+        }
+
+        /* Specific Title Slide Styles */
+        .title-subtitle {
+            font-size: clamp(1.2rem, 2.5vw, 1.6rem);
+            color: var(--text-secondary);
+            margin-top: 15px;
+            margin-bottom: 30px;
+        }
+
+        .author-tag {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 700;
+            color: var(--accent-cyan);
+            border-top: 1px solid rgba(255,255,255,0.12);
+            padding-top: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .author-tag img {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--accent-cyan);
+        }
+
+        /* Responsive Layout Overrides */
+        @media (max-width: 900px) {
+            .slide-layout-split {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            .image-container {
+                max-height: 250px;
+            }
+            .slide-img {
+                max-height: 220px;
+            }
+            .cert-grid {
+                max-height: 280px;
+            }
+            .cards-grid-2, .cards-grid-3, .cards-grid-4 {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Ambient moving backdrop decorations -->
+    <div class="ambient-glow glow-1"></div>
+    <div class="ambient-glow glow-2"></div>
+
+    <!-- Top Loading Indicator Progress Bar -->
+    <div id="progress-container">
+        <div id="progress-bar"></div>
+    </div>
+
+    <!-- Floating Help Button -->
+    <div id="help-btn" onclick="toggleHelp(true)">Shortcuts</div>
+
+    <!-- Presentation Canvas -->
+    <div id="presentation-viewport">
+        <div class="slide-deck">
+
+            <!-- SLIDE 1: Title Slide -->
+            <div class="slide active">
+                <div class="slide-body">
+                    <div class="slide-layout-split" style="height: 100%;">
+                        <div>
+                            <div class="meta-text">Introductory Seminar</div>
+                            <h1 style="font-size: clamp(2.8rem, 5.5vw, 4.5rem); background: linear-gradient(135deg, #fff 40%, var(--accent-cyan)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">From Mind to Machine</h1>
+                            <p class="title-subtitle">The Evolution of Human & Artificial Intelligence</p>
+                            <div class="author-tag">
+                                <img src="nl bhattarai.png" alt="NL Bhattarai" onerror="this.style.display='none'">
+                                <div>
+                                    <span style="font-size: clamp(1.1rem, 2vw, 1.4rem)">Presented by NL Bhattarai</span>
+                                    <div style="font-size: clamp(0.85rem, 1.5vw, 1rem); font-weight: normal; color: var(--text-secondary)">Cognitive Psychologist & AI Practitioner</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="float-card" style="display: flex; flex-direction: column; gap: 15px; border-radius: 20px;">
+                            <h4 class="highlight-cyan" style="font-size: clamp(1.2rem, 2vw, 1.5rem);">Presentation Outline</h4>
+                            <ol style="margin-left: 20px; font-size: clamp(1rem, 1.6vw, 1.2rem); line-height: 1.8; color: var(--text-secondary)">
+                                <li>Evolution of the Presenter's Interest</li>
+                                <li>The Genesis of Computation (Enigma Story)</li>
+                                <li>What is AI & Current Frontier Trends</li>
+                                <li>The Anatomy & Landscapes of LLMs</li>
+                                <li>SynthID, Gemini Omni & MCP Standard</li>
+                                <li>Nepal AI Ecosystem & Crazy Stories</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 2: Journey Commences: Cars & Engineering -->
+            <div class="slide">
+                <div class="slide-header">
+                    <div class="meta-text">The Roots: Where it Started</div>
+                    <h2>Beginnings in Electronics & Engineering</h2>
+                </div>
+                <div class="slide-body">
+                    <div class="slide-layout-split">
+                        <div class="float-card content-scroll">
+                            <p style="margin-bottom:20px;">Before exploring the human mind, my world was dominated by circuits, solder, and wheels. In my early high school years (10+2), my focus was entirely on mechanical fabrication and physical electronics.</p>
+                            <ul>
+                                <li class="fragment">Built customized working vehicles and cars during high school.</li>
+                                <li class="fragment">Investigated electronic circuitry, automation, and physical systems.</li>
+                                <li class="fragment">Learned early that <span class="highlight-blue">physical engineering</span> is about inputs, processes, and outputs.</li>
+                            </ul>
+                        </div>
+                        <div class="image-container" style="flex-direction: column; gap: 15px;">
+                            <img class="slide-img" src="car buiulding in 10+2.jpeg" alt="Car Building" style="max-height: 200px; width: 100%; object-fit: cover;">
+                            <img class="slide-img" src="carbuilt.jpeg" alt="Built Car" style="max-height: 200px; width: 100%; object-fit: cover;">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 3: The Turning Point: The Subconscious Mind -->
+            <div class="slide">
+                <div class="slide-header">
+                    <div class="meta-text">The Shift to Cognitive Science</div>
+                    <h2>How Interests Shifted to Cognitive Psychology</h2>
+                </div>
+                <div class="slide-body">
+                    <div class="slide-layout-split">
+                        <div class="float-card content-scroll">
+                            <p style="margin-bottom:20px;">Two monumental catalysts shifted my entire perspective away from simple silicon circuits towards the ultimate computer: the **human brain**.</p>
+                            <ul>
+                                <li class="fragment"><strong>Reading:</strong> <em>"The Power of your Subconscious Mind"</em> by Dr. Joseph Murphy, which exposed me to the architecture of mental programming.</li>
+                                <li class="fragment"><strong>Watching:</strong> <em>"The Imitation Game"</em> (Alan Turing's biopic), bridging the gap between mechanical encryption, human logic, and computing.</li>
+                                <li class="fragment">Recognized that both algorithms and minds run on programmable logic models.</li>
+                            </ul>
+                        </div>
+                        <div class="image-container" style="gap: 15px;">
+                            <img class="slide-img" src="the power of subconsious mind.jpg" alt="Subconscious Mind Book" style="width: 48%; max-height: 420px;">
+                            <img class="slide-img" src="the imitation game movie.jpg" alt="Imitation Game Movie" style="width: 48%; max-height: 420px;">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 4: Mind Reprogramming Certifications -->
+            <div class="slide">
+                <div class="slide-header">
+                    <div class="meta-text">Credentials in Reprogramming</div>
+                    <h2>Reprogramming the Human Mind</h2>
+                </div>
+                <div class="slide-body">
+                    <div class="slide-layout-split">
+                        <div class="float-card content-scroll">
+                            <p style="margin-bottom:20px;">To change a program, you must write/edit its source code. I trained in psychological reprogramming tools that directly update mental scripts.</p>
+                            <ul>
+                                <li class="fragment"><span class="highlight-cyan">PSYCH-K® Certification:</span> An advanced protocol to rewrite limiting subconscious beliefs into supportive ones in minutes.</li>
+                                <li class="fragment"><span class="highlight-purple">Master Hypnotist Certification:</span> Accessing deep neurological patterns to align conscious intentions with subconscious drives.</li>
+                                <li class="fragment">Applying engineering logic directly to cognitive restructuring.</li>
+                            </ul>
+                        </div>
+                        <div class="image-container" style="gap: 15px;">
+                            <img class="slide-img" src="psych -k  certification.jpg" alt="Psych-K" style="width: 48%; max-height: 420px;">
+                            <img class="slide-img" src="master hyonotist certification.jpg" alt="Master Hypnotist" style="width: 48%; max-height: 420px;">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 5: Other Professional Certifications -->
+            <div class="slide">
+                <div class="slide-header">
+                    <div class="meta-text">Professional Expertise</div>
+                    <h2>Continuous Academic Journey</h2>
+                </div>
+                <div class="slide-body">
+                    <div class="slide-layout-split">
+                        <div class="float-card content-scroll">
+                            <p style="margin-bottom:20px;">A diverse certification portfolio bridging communication psychology, business analysis, and advanced neural architecture.</p>
+                            <ul>
+                                <li class="fragment"><strong>NLP Trainer Certification:</strong> Master practitioner of Neuro-Linguistic Programming.</li>
+                                <li class="fragment"><strong>Deep Learning & Neural Networks:</strong> Certified by Stanford University (DeepLearning.AI).</li>
+                                <li class="fragment"><strong>Speaking & Language Specialist:</strong> Credentials in cross-cultural communication.</li>
+                                <li class="fragment"><strong>Data Analytics for Business:</strong> Bridging technology metrics with enterprise strategies.</li>
+                            </ul>
+                        </div>
+                        <div class="cert-grid content-scroll">
+                            <div class="cert-card">
+                                <img src="certification as nlp trainer.png" alt="NLP Trainer">
+                                <div class="cert-title">NLP Trainer</div>
+                            </div>
+                            <div class="cert-card">
+                                <img src="certificate of neural networks and deep learning stanford university.png" alt="Stanford Deep Learning">
+                                <div class="cert-title">Stanford Neural Nets</div>
+                            </div>
+                            <div class="cert-card">
+                                <img src="CERIFICATE of speaking and langauge specialist.jpg.jpeg" alt="Speaking Specialist">
+                                <div class="cert-title">Speaking Specialist</div>
+                            </div>
+                            <div class="cert-card">
+                                <img src="certificate of data analytics for business.jpg.jpeg" alt="Data Analytics">
+                                <div class="cert-title">Data Analytics for Business</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 6: The Enigma Story -->
+            <div class="slide">
+                <div class="slide-header">
+                    <div class="meta-text">Genesis of Computation</div>
+                    <h2>The Enigma Story</h2>
+                </div>
+                <div class="slide-body">
+                    <div class="slide-layout-split">
+                        <div class="float-card content-scroll">
+                            <p style="margin-bottom:20px;">Long before silicon chips or software, the battle for intelligence was fought using brass rotors, copper wiring, and mathematical concepts during World War II.</p>
+                            <ul>
+                                <li class="fragment">The German Enigma cipher was deemed completely unbreakable.</li>
+                                <li class="fragment">Cracking it saved millions of lives and directly catalyzed the invention of the world's first digital computing machines.</li>
+                                <li class="fragment">The ultimate cat-and-mouse game between mechanical encryption and early computational logic.</li>
+                            </ul>
+                        </div>
+                        <div class="image-container">
+                            <img class="slide-img" src="the engima machine.jpg" alt="Enigma Machine">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 7: Enigma: Technical Mechanics -->
+            <div class="slide">
+                <div class="slide-header">
+                    <div class="meta-text">How the Machine Worked</div>
+                    <h2>The Mechanics of Enigma</h2>
+                </div>
+                <div class="slide-body">
+                    <div class="slide-layout-split">
+                        <div class="float-card content-scroll">
+                            <p style="margin-bottom:15px; font-weight: bold; color: var(--accent-cyan);">Polyalphabetic Substitution Cipher Flow:</p>
+                            <div style="background: rgba(0,0,0,0.3); padding: 16px; border-radius: 12px; font-family: monospace; font-size: clamp(0.95rem, 1.6vw, 1.25rem); margin-bottom: 20px; text-align: center; border: 1px solid rgba(255,255,255,0.08);">
+                                Key Pressed ➔ Plugboard ➔ 3 Rotors ➔ Reflector ➔ Back through Rotors ➔ Plugboard ➔ Lamp Lights
+                            </div>
+                            <ul>
+                                <li><strong>The Rotors:</strong> Interchangeable scrambling wheels changing electrical routes with every single keystroke.</li>
+                                <li><strong>The Reflector:</strong> Bounced current back. **Fatal Flaw:** A letter could never encode to itself (e.g., A could never light up as A).</li>
+                                <li><strong>The Plugboard:</strong> Swapped letters at the front, exploding mathematical combinations.</li>
+                                <li><strong>The Scale of Math:</strong> <span class="highlight-purple">158,962,555,217,826,360,000</span> (159 Quintillion) daily possible settings.</li>
+                            </ul>
+                        </div>
+                        <div class="float-card" style="display: flex; flex-direction: column; justify-content: center; align-items: center; border-color: rgba(255,0,0,0.15); height: 100%;">
+                            <h3 style="font-size: clamp(3.5rem, 6vw, 5.5rem); color: var(--accent-purple); text-shadow: 0 0 15px rgba(168,85,247,0.3)">159Q</h3>
+                            <p style="text-align: center; margin-top: 15px;">Quintillion Daily Configurations.<br>Believed impossible to brute-force by humans or machines in a lifetime.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 8: Cracking Enigma -->
+            <div class="slide">
+                <div class="slide-header">
+                    <div class="meta-text">The Breakthroughs</div>
+                    <h2>Cracking the Code</h2>
+                </div>
+                <div class="slide-body">
+                    <div class="slide-layout-split">
+                        <div class="float-card content-scroll">
+                            <ul>
+                                <li class="fragment"><strong>The Polish Contribution:</strong> Marian Rejewski built the first mechanical "Bomba" device in the 1930s, exploiting repeated message keys. They handed their replicas and research to the British in 1939.</li>
+                                <li class="fragment"><strong>Turing & Hut 8 at Bletchley Park:</strong> Alan Turing and Gordon Welchman built the **Bombe**, a massive electro-mechanical machine that eliminated impossible configurations.</li>
+                                <li class="fragment"><strong>Exploiting Cribs:</strong> Using common phrases like <em>"Wettervorhersage"</em> (weather forecast) combined with Enigma's inability to encode a letter as itself, the Bombe used electrical loops to find contradictions.</li>
+                            </ul>
+                        </div>
+                        <div class="float-card" style="display: flex; flex-direction: column; gap: 20px; height: 100%; justify-content: center;">
+                            <h4 class="highlight-cyan">The Bombe Machine</h4>
+                            <p style="color: var(--text-secondary); line-height: 1.6;">Unlike modern silicon computers, the Bombe ran on mechanical drums mimicking rotors. Once electric current ran without contradiction, the machine stopped clanking, revealing the daily settings.</p>
+                            <div style="border-left: 4px solid var(--accent-blue); padding-left: 20px; font-style: italic; color: var(--text-primary);">
+                                "Instead of testing all settings, Turing's Bombe used logical deduction to discard trillions of options instantly."
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 9: The Imitation Game & The Turing Test -->
+            <div class="slide">
+                <div class="slide-header">
+                    <div class="meta-text">Strategic Dilemma & Philosophy</div>
+                    <h2>The "Imitation Game"</h2>
+                </div>
+                <div class="slide-body">
+                    <div class="slide-layout-split">
+                        <div class="float-card content-scroll">
+                            <p style="font-weight: 700; color: var(--accent-cyan); margin-bottom: 8px;">1. The Strategic Dilemma (The Real Game)</p>
+                            <p style="margin-bottom: 20px; color: var(--text-secondary)">To prevent Germans from discovering Enigma was cracked, the Allies formed the **Ultra** unit to fabricate "cover stories" (e.g. sending decoy planes to "accidentally" spot convoys) before acting on intelligence.</p>
+                            <p style="font-weight: 700; color: var(--accent-purple); margin-bottom: 8px;">2. The Philosophical Concept (The Turing Test)</p>
+                            <ul>
+                                <li class="fragment">Proposed in 1950 by Turing to evaluate: <em>"Can machines think?"</em></li>
+                                <li class="fragment">A human judge communicates via text with a human and a machine.</li>
+                                <li class="fragment">If the judge cannot distinguish the machine from the human, the machine is functionally performing "thinking".</li>
+                            </ul>
+                        </div>
+                        <div class="float-card" style="display: flex; flex-direction: column; justify-content: center; font-family: monospace; font-size: clamp(0.95rem, 1.6vw, 1.25rem); gap: 12px; height: 100%;">
+                            <div style="border: 1px solid rgba(255,255,255,0.12); padding: 12px; border-radius: 8px; text-align: center;">[Player A: Computer]</div>
+                            <div style="text-align: center; color: var(--accent-cyan);">⬍ (Text-Only Interface)</div>
+                            <div style="border: 1px solid rgba(255,255,255,0.12); padding: 12px; border-radius: 8px; text-align: center; background: rgba(0, 242, 254, 0.08);">[Player C: Human Judge]</div>
+                            <div style="text-align: center; color: var(--accent-purple);">⬍ (Text-Only Interface)</div>
+                            <div style="border: 1px solid rgba(255,255,255,0.12); padding: 12px; border-radius: 8px; text-align: center;">[Player B: Human]</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 10: What is AI? -->
+            <div class="slide">
+                <div class="slide-header">
+                    <div class="meta-text">Foundations of Artificial Intelligence</div>
+                    <h2>What is AI?</h2>
+                </div>
+                <div class="slide-body">
+                    <div class="slide-layout-split">
+                        <div class="float-card content-scroll">
+                            <p style="margin-bottom:20px;">Artificial Intelligence (AI) is a field of computer science focused on creating machines capable of performing tasks that typically require human intelligence, such as learning, reasoning, and problem-solving.</p>
+                            <ul>
+                                <li class="fragment"><strong>The Multi-Disciplinary Merge:</strong> Brings together computer science, data analytics, software engineering, linguistics, <span class="highlight-cyan">neuroscience</span>, and <span class="highlight-blue">psychology</span>.</li>
+                                <li class="fragment"><strong>How it Works:</strong> AI systems rely on data, algorithms, and computational power. Instead of rigid rules, models learn patterns from exposure to massive data.</li>
+                            </ul>
+                        </div>
+                        <div class="float-card" style="display: flex; flex-direction: column; gap: 20px; justify-content: center; height: 100%;">
+                            <h4 class="highlight-cyan">Traditional vs. AI</h4>
+                            <div style="line-height: 1.8;">
+                                <div style="margin-bottom:15px;"><strong>Traditional Programming:</strong><br><span style="color: var(--text-secondary);">Data + Rules ➔ Computer ➔ Answers</span></div>
+                                <div><strong>Artificial Intelligence:</strong><br><span style="color: var(--accent-cyan);">Data + Answers ➔ Computer (Training) ➔ Rules (Model)</span></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 11: Core Areas of AI -->
+            <div class="slide">
+                <div class="slide-header">
+                    <div class="meta-text">The AI Umbrella</div>
+                    <h2>Key Subfields of AI</h2>
+                </div>
+                <div class="slide-body">
+                    <div class="cards-grid-4">
+                        <div class="float-card" style="animation-delay: 0s;">
+                            <h3 class="highlight-cyan" style="margin-bottom:12px;">Machine Learning</h3>
+                            <p style="color: var(--text-secondary); line-height: 1.6;">Algorithms that detect patterns in data and make predictions without explicit step-by-step programming.</p>
+                        </div>
+                        <div class="float-card" style="animation-delay: 1s;">
+                            <h3 class="highlight-blue" style="margin-bottom:12px;">Deep Learning</h3>
+                            <p style="color: var(--text-secondary); line-height: 1.6;">A subset of ML using multi-layered artificial neural networks inspired by biological brains (speech/images).</p>
+                        </div>
+                        <div class="float-card" style="animation-delay: 2s;">
+                            <h3 class="highlight-purple" style="margin-bottom:12px;">NLP</h3>
+                            <p style="color: var(--text-secondary); line-height: 1.6;">Natural Language Processing: allows computers to read, analyze, interpret, and generate human language.</p>
+                        </div>
+                        <div class="float-card" style="animation-delay: 3s;">
+                            <h3 class="highlight-green" style="margin-bottom:12px;">Computer Vision</h3>
+                            <p style="color: var(--text-secondary); line-height: 1.6;">Enables systems to "see" and interpret visual data (photos, videos, drone feeds) accurately.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 12: Types of AI by Capability -->
+            <div class="slide">
+                <div class="slide-header">
+                    <div class="meta-text">Categorization of AI Systems</div>
+                    <h2>AI Classification by Capability</h2>
+                </div>
+                <div class="slide-body">
+                    <div class="cards-grid-3">
+                        <div class="float-card" style="border-color: rgba(0, 242, 254, 0.25);">
+                            <div class="meta-text" style="color: var(--accent-cyan);">Class 1</div>
+                            <h3 style="font-size: clamp(1.8rem, 3vw, 2.5rem); margin-bottom:15px;">ANI</h3>
+                            <p style="font-weight: 700; color: var(--text-primary); margin-bottom: 12px;">Narrow Intelligence</p>
+                            <p style="color: var(--text-secondary); line-height: 1.6;">Designed to execute specific tasks (chat, chess, filters). **The only type of AI that exists today.** Lacks self-awareness.</p>
+                        </div>
+                        <div class="float-card" style="border-color: rgba(59, 130, 246, 0.25);">
+                            <div class="meta-text" style="color: var(--accent-blue);">Class 2</div>
+                            <h3 style="font-size: clamp(1.8rem, 3vw, 2.5rem); margin-bottom:15px;">AGI</h3>
+                            <p style="font-weight: 700; color: var(--text-primary); margin-bottom: 12px;">General Intelligence</p>
+                            <p style="color: var(--text-secondary); line-height: 1.6;">Theoretical future stage. AI possessing human-like cognitive capabilities, adapting and learning any task autonomously.</p>
+                        </div>
+                        <div class="float-card" style="border-color: rgba(168, 85, 247, 0.25);">
+                            <div class="meta-text" style="color: var(--accent-purple);">Class 3</div>
+                            <h3 style="font-size: clamp(1.8rem, 3vw, 2.5rem); margin-bottom:15px;">ASI</h3>
+                            <p style="font-weight: 700; color: var(--text-primary); margin-bottom: 12px;">Superintelligence</p>
+                            <p style="color: var(--text-secondary); line-height: 1.6;">Theoretical ultimate form. An entity operating beyond human control, vastly outperforming human intellect, creativity, and empathy.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 13: Types of AI by Functionality -->
+            <div class="slide">
+                <div class="slide-header">
+                    <div class="meta-text">Functional Evolution</div>
+                    <h2>AI by Functionality</h2>
+                </div>
+                <div class="slide-body">
+                    <div class="slide-layout-split">
+                        <div class="float-card content-scroll">
+                            <ul>
+                                <li class="fragment"><strong>Reactive Machines:</strong> Operate on preprogrammed rules, reacting only to current stimuli. No memory, cannot learn (e.g., IBM's Deep Blue chess computer).</li>
+                                <li class="fragment"><strong>Limited Memory:</strong> Can use short-term memory and historical data to learn and make decisions. **Encompasses almost all modern AI** (e.g., self-driving cars, LLMs).</li>
+                                <li class="fragment"><strong>Theory of Mind:</strong> Theoretical stage. AIs that understand human emotions, beliefs, and interact socially like real humans.</li>
+                            </ul>
+                        </div>
+                        <div class="float-card" style="display: flex; flex-direction: column; gap: 20px; justify-content: center; height: 100%;">
+                            <h4 class="highlight-purple">Evolutionary Spectrum</h4>
+                            <div style="font-size: clamp(1.1rem, 2vw, 1.4rem); line-height: 2;">
+                                <div style="color: var(--text-secondary);">1. Reactive (Static Rules)</div>
+                                <div style="color: var(--accent-blue); font-weight: 700;">➔ 2. Limited Memory (Modern Neural Nets)</div>
+                                <div style="color: var(--text-secondary);">➔ 3. Theory of Mind (Emotion/Social)</div>
+                                <div style="color: var(--text-secondary);">➔ 4. Self-Aware (Consciousness)</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 14: Benefits, Myths, and Reality -->
+            <div class="slide">
+                <div class="slide-header">
+                    <div class="meta-text">De-mystifying the Technology</div>
+                    <h2>AI: Benefits, Myths & Reality</h2>
+                </div>
+                <div class="slide-body">
+                    <div class="slide-layout-split">
+                        <div class="float-card content-scroll">
+                            <p style="font-weight: 700; color: var(--accent-cyan); margin-bottom: 10px;">Core Benefits:</p>
+                            <p style="color: var(--text-secondary); margin-bottom: 20px; line-height: 1.6;">Infinite 24/7 availability, eliminates human fatigue/error on repetitive tasks, accelerates medical research (like custom vaccinations).</p>
+                            <p style="font-weight: 700; color: var(--accent-purple); margin-bottom: 10px;">Myths vs. Reality:</p>
+                            <ul>
+                                <li><strong>Myth:</strong> AI is conscious. <br><strong>Reality:</strong> AI is a complex pattern-matcher simulating feelings.</li>
+                                <li><strong>Myth:</strong> AI is objective. <br><strong>Reality:</strong> AI reflects biases present in training data.</li>
+                                <li><strong>Myth:</strong> AI will steal all jobs. <br><strong>Reality:</strong> AI augments human workflows, shifting human tasks to strategic work.</li>
+                            </ul>
+                        </div>
+                        <div class="float-card" style="display: flex; flex-direction: column; gap: 15px; justify-content: center; height: 100%;">
+                            <h4 class="highlight-cyan">Key Takeaway</h4>
+                            <p style="line-height: 1.6; font-style: italic; color: var(--text-primary);">"AI is a powerful mirror of human data—highly sophisticated, statistically driven, but ultimately lacking self-awareness."</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 15: The Frontier: Generative AI & Agents -->
+            <div class="slide">
+                <div class="slide-header">
+                    <div class="meta-text">The Modern Era</div>
+                    <h2>The Cutting Edge of AI</h2>
+                </div>
+                <div class="slide-body">
+                    <div class="slide-layout-split">
+                        <div class="float-card content-scroll">
+                            <ul>
+                                <li class="fragment"><strong>Generative AI:</strong> Goes beyond analysis. Generates entirely new content—text, code, synthetic voice, or images—based on natural language prompts.</li>
+                                <li class="fragment"><strong>Large Language Models (LLMs):</strong> Multi-billion parameter neural networks trained on broad text corpora, exhibiting emergent reasoning.</li>
+                                <li class="fragment"><strong>Agentic AI:</strong> Systems that perceive environments, formulate sequential plans, utilize tools autonomously, and execute multi-step operations to reach a goal.</li>
+                            </ul>
+                        </div>
+                        <div class="float-card" style="display: flex; flex-direction: column; gap: 20px; justify-content: center; border-color: rgba(0, 242, 254, 0.3); height: 100%;">
+                            <h4 class="highlight-cyan">Agentic Loop</h4>
+                            <div style="font-family: monospace; font-size: clamp(0.95rem, 1.6vw, 1.25rem); line-height: 1.8; color: var(--text-primary);">
+                                [1] Perception (Parse environment)<br>
+                                ➔ [2] Reasoning (Formulate plan)<br>
+                                ➔ [3] Tool Invocation (Call APIs/Search)<br>
+                                ➔ [4] Action execution & Iteration
+                            </div>
+                            <p style="color: var(--text-secondary)">This is the modern shift from simple chatbots to autonomous digital workers.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 16: Historical Milestones Timeline -->
+            <div class="slide">
+                <div class="slide-header">
+                    <div class="meta-text">Chronological Milestones</div>
+                    <h2>How We Got Here (1950 - 2026)</h2>
+                </div>
+                <div class="slide-body">
+                    <div class="content-scroll" style="width: 100%;">
+                        <table class="timeline-table">
+                            <thead>
+                                <tr>
+                                    <th>Year</th>
+                                    <th>Milestone</th>
+                                    <th>What it Changed</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="timeline-year">1950</td>
+                                    <td>Turing Test</td>
+                                    <td>Proposed test to measure machine intelligence in conversation.</td>
+                                </tr>
+                                <tr>
+                                    <td class="timeline-year">1966</td>
+                                    <td>ELIZA</td>
+                                    <td>The first basic rule-based conversational chatbot.</td>
+                                </tr>
+                                <tr>
+                                    <td class="timeline-year">1997</td>
+                                    <td>LSTMs</td>
+                                    <td>Neural networks that remember slightly longer text sequences.</td>
+                                </tr>
+                                <tr>
+                                    <td class="timeline-year">2013</td>
+                                    <td>Word2Vec</td>
+                                    <td>Converted words into vectors, enabling math on conceptual meanings.</td>
+                                </tr>
+                                <tr>
+                                    <td class="timeline-year">2017</td>
+                                    <td>Transformer Paper</td>
+                                    <td>"Attention Is All You Need"—enabled massive parallelized training.</td>
+                                </tr>
+                                <tr>
+                                    <td class="timeline-year">2020</td>
+                                    <td>GPT-3</td>
+                                    <td>175B parameters. Emergence of scale-induced general intelligence.</td>
+                                </tr>
+                                <tr>
+                                    <td class="timeline-year">2022</td>
+                                    <td>ChatGPT</td>
+                                    <td>RLHF-aligned chatbot interface; sparked the generative AI boom.</td>
+                                </tr>
+                                <tr>
+                                    <td class="timeline-year">2026</td>
+                                    <td>Frontier Era</td>
+                                    <td>Multimodal (Text/Audio/Video) and reasoning (Chain-of-Thought).</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 17: ELIZA (1966) - The First Chatbot -->
+            <div class="slide">
+                <div class="slide-header">
+                    <div class="meta-text">Historic Milestone #1</div>
+                    <h2>ELIZA: The Illusion of Sentience</h2>
+                </div>
+                <div class="slide-body">
+                    <div class="slide-layout-split">
+                        <div class="float-card content-scroll">
+                            <p style="margin-bottom:20px;">Written in 1966 by MIT computer scientist Joseph Weizenbaum using just a few hundred lines of code. It had no actual brain or language understanding.</p>
+                            <ul>
+                                <li class="fragment">Used the **DOCTOR script** to mimic a Rogerian psychotherapist.</li>
+                                <li class="fragment">Reflected the patient's statement back as questions.</li>
+                                <li class="fragment">Relied entirely on rule-based pattern matching (decomposition & reassembly).</li>
+                            </ul>
+                        </div>
+                        <div class="float-card" style="display: flex; flex-direction: column; gap: 20px; height: 100%; justify-content: center;">
+                            <h4 class="highlight-cyan">Sample Dialogue</h4>
+                            <div style="font-family: monospace; font-size: clamp(0.95rem, 1.6vw, 1.2rem); line-height: 1.8; background: rgba(0,0,0,0.3); padding: 20px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.08);">
+                                <span style="color: var(--accent-purple); font-weight: 700;">User:</span> "I am incredibly sad."<br>
+                                <span style="color: var(--accent-cyan); font-weight: 700;">ELIZA:</span> "How long have you been incredibly sad?"<br><br>
+                                <span style="color: var(--accent-purple); font-weight: 700;">User:</span> "My mother hates me."<br>
+                                <span style="color: var(--accent-cyan); font-weight: 700;">ELIZA:</span> "Tell me more about your family."
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 18: ELIZA: Technical Mechanics & The ELIZA Effect -->
+            <div class="slide">
+                <div class="slide-header">
+                    <div class="meta-text">The Cognitive Mechanics</div>
+                    <h2>The "ELIZA Effect"</h2>
+                </div>
+                <div class="slide-body">
+                    <div class="slide-layout-split">
+                        <div class="float-card content-scroll">
+                            <p style="font-weight: 700; color: var(--accent-cyan); margin-bottom: 10px;">How It Processed Text:</p>
+                            <div style="font-family: monospace; font-size: clamp(0.95rem, 1.6vw, 1.2rem); background: rgba(0,0,0,0.3); padding: 12px; border-radius: 8px; margin-bottom: 20px; text-align: center; border: 1px solid rgba(255,255,255,0.08);">
+                                User Text ➔ Scan Keywords ➔ Decompose ➔ Swap Pronouns ➔ Reassemble
+                            </div>
+                            <p style="color: var(--text-secondary); margin-bottom: 20px; line-height: 1.6;">Flipped pronouns (e.g. "my" to "your", "me" to "you") and used fallback prompts like <em>"Please go on."</em> when keywords weren't detected.</p>
+                            <p style="font-weight: 700; color: var(--accent-purple); margin-bottom: 10px;">The ELIZA Effect:</p>
+                            <p style="color: var(--text-secondary); line-height: 1.6;">The human psychological tendency to unconsciously project deep empathy, understanding, and sentience onto a simple computer program, even when we know it is just code.</p>
+                        </div>
+                        <div class="float-card" style="display: flex; flex-direction: column; justify-content: center; align-items: center; border-color: rgba(168,85,247,0.35); height: 100%;">
+                            <h4 class="highlight-purple" style="margin-bottom:15px;">Human Psychology</h4>
+                            <p style="text-align: center; line-height: 1.7;">Weizenbaum's secretary famously asked him to leave the room so she could have a private session with ELIZA. People poured out their darkest personal secrets to the terminal.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 19: LSTMs (1997) & Word2Vec (2013) -->
+            <div class="slide">
+                <div class="slide-header">
+                    <div class="meta-text">Historic Milestones #2 & #3</div>
+                    <h2>Evolution: LSTMs & Word2Vec</h2>
+                </div>
+                <div class="slide-body">
+                    <div class="slide-layout-split">
+                        <div class="float-card content-scroll">
+                            <p style="font-weight: 700; color: var(--accent-cyan); margin-bottom: 10px;">1. 1997: LSTMs (Long Short-Term Memory)</p>
+                            <ul style="margin-bottom: 20px;">
+                                <li>Solved the <strong>Vanishing Gradient Problem</strong> in standard Recurrent Neural Nets.</li>
+                                <li>Introduced the <strong>Cell State</strong> conveyor belt to preserve context down long sentences.</li>
+                                <li>Engine behind early translation tools, Siri, and Alexa.</li>
+                            </ul>
+                            <p style="font-weight: 700; color: var(--accent-purple); margin-bottom: 10px;">2. 2013: Word2Vec (Semantic Math Coordinates)</p>
+                            <ul>
+                                <li>Mapped words into multi-dimensional coordinate spaces based on neighboring context.</li>
+                                <li>Allowed machines to perform mathematical equations on concepts: <br><span style="font-family: monospace; font-size: clamp(1rem, 1.8vw, 1.3rem); color: var(--accent-purple); font-weight: 700;">"King - Man + Woman = Queen"</span></li>
+                            </ul>
+                        </div>
+                        <div class="float-card" style="display: flex; flex-direction: column; gap: 20px; justify-content: center; height: 100%;">
+                            <h4 class="highlight-cyan">Embedding Concept</h4>
+                            <p style="line-height: 1.6; color: var(--text-secondary);">
+                                <strong>Before Word2Vec:</strong> Words were treated like isolated islands. Distance between "cat" and "kitten" was same as "cat" and "spaceship".<br><br>
+                                <strong>With Word2Vec:</strong> "Cat" and "kitten" are placed millimeters apart in vector space because they share contexts.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 20: The Transformer (2017) -->
+            <div class="slide">
+                <div class="slide-header">
+                    <div class="meta-text">Historic Milestone #4</div>
+                    <h2>The Transformer Architecture (2017)</h2>
+                </div>
+                <div class="slide-body">
+                    <div class="slide-layout-split">
+                        <div class="float-card content-scroll">
+                            <p style="margin-bottom:20px;">Google researchers published <em>"Attention Is All You Need"</em>, introducing the Transformer—the absolute engine of all modern generative AI.</p>
+                            <ul>
+                                <li class="fragment"><strong>Positional Encoding:</strong> Processes all words in a sentence simultaneously instead of sequentially, speeding up training.</li>
+                                <li class="fragment"><strong>Self-Attention Mechanism:</strong> Calculates how every word in a document relates to every other word, regardless of distance.</li>
+                                <li class="fragment">Allowed AI to run parallel operations on massive clusters of GPUs.</li>
+                            </ul>
+                        </div>
+                        <div class="float-card" style="display: flex; flex-direction: column; gap: 20px; justify-content: center; height: 100%;">
+                            <h4 class="highlight-cyan">Self-Attention Analogy</h4>
+                            <p style="line-height: 1.6; color: var(--text-secondary);">In standard RNNs, reading was like looking through a sliding peephole word-by-word.</p>
+                            <p style="line-height: 1.6; color: var(--accent-cyan); font-weight: 600;">In Transformers, reading is taking a satellite photograph of the entire page at once. It connects pronouns to nouns instantly.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 21: GPT-3 (2020) & ChatGPT (2022) -->
+            <div class="slide">
+                <div class="slide-header">
+                    <div class="meta-text">Historic Milestones #5 & #6</div>
+                    <h2>Scale & Human Alignment</h2>
+                </div>
+                <div class="slide-body">
+                    <div class="slide-layout-split">
+                        <div class="float-card content-scroll">
+                            <p style="font-weight: 700; color: var(--accent-cyan); margin-bottom: 10px;">1. 2020: GPT-3 (The Scaling Hypothesis)</p>
+                            <ul style="margin-bottom: 20px;">
+                                <li>Proved that simply scaling size (175 Billion parameters) and text volumes creates **emergent abilities** without custom algorithm tweaks.</li>
+                                <li>Emergence of coding, logic-solving, and translation.</li>
+                            </ul>
+                            <p style="font-weight: 700; color: var(--accent-purple); margin-bottom: 10px;">2. 2022: ChatGPT (RLHF Alignment)</p>
+                            <ul>
+                                <li>Raw base models were chaotic completion engines.</li>
+                                <li>**RLHF (Reinforcement Learning from Human Feedback)** trained the model to follow instructions, maintain a helpful persona, and decline dangerous prompts.</li>
+                            </ul>
+                        </div>
+                        <div class="float-card" style="display: flex; flex-direction: column; justify-content: center; gap: 15px; border-color: rgba(168,85,247,0.35); height: 100%;">
+                            <h4 class="highlight-purple">Why RLHF was Crucial</h4>
+                            <p style="line-height: 1.6; color: var(--text-secondary);">If you asked raw GPT-3 to "Write a cover letter," it might respond with "And also write a resume, and send them to the employer," completing the internet pattern.</p>
+                            <p style="line-height: 1.6; color: var(--accent-purple); font-weight: 600;">RLHF taught it to act as an assistant, execute the command, and format results.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 22: How LLMs Actually Work -->
+            <div class="slide">
+                <div class="slide-header">
+                    <div class="meta-text">Demystifying LLMs</div>
+                    <h2>Anatomy of an LLM</h2>
+                </div>
+                <div class="slide-body">
+                    <div class="slide-layout-split">
+                        <div class="float-card content-scroll">
+                            <p style="margin-bottom:20px;">Beneath the human-like essays and code, Large Language Models are highly sophisticated statistical engines. **They don't know facts; they know probabilities.**</p>
+                            <ul>
+                                <li class="fragment">At the baseline, an LLM predicts the next most likely word/token.</li>
+                                <li class="fragment">Prompt: <em>"The cat sat on the..."</em></li>
+                                <li class="fragment">The AI executes a math pass, deciding that <em>"mat"</em> or <em>"couch"</em> has a 90% probability, while <em>"spaceship"</em> has a 0.001% probability.</li>
+                                <li class="fragment">Neural Network weights act like billions of dials that redirect the flow of numbers.</li>
+                            </ul>
+                        </div>
+                        <div class="float-card" style="display: flex; flex-direction: column; justify-content: center; align-items: center; height: 100%;">
+                            <h4 class="highlight-cyan" style="margin-bottom:15px;">The Soundboard Analogy</h4>
+                            <p style="line-height: 1.6; color: var(--text-secondary); text-align: center;">Imagine a physical mixing desk with 175 Billion individual dials. Training an AI is adjusting these dials until the output sound (text) is perfectly tuned.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 23: Tokens & Context Windows -->
+            <div class="slide">
+                <div class="slide-header">
+                    <div class="meta-text">The Vocabulary of AI</div>
+                    <h2>Tokens & Context Windows</h2>
+                </div>
+                <div class="slide-body">
+                    <div class="slide-layout-split">
+                        <div class="float-card content-scroll">
+                            <p style="font-weight: 700; color: var(--accent-cyan); margin-bottom: 10px;">What are Tokens?</p>
+                            <p style="color: var(--text-secondary); margin-bottom: 20px; line-height: 1.6;">AI models do not read raw letters. They split text into token blocks (1 token ≈ 4 characters or 0.75 words). E.g. "Unbelievable" is split into `["Un", "believ", "able"]`.</p>
+                            <p style="font-weight: 700; color: var(--accent-purple); margin-bottom: 10px;">What is a Context Window?</p>
+                            <p style="color: var(--text-secondary); line-height: 1.6;">The capacity of an AI's short-term memory during a single conversation. Older models held only a few pages. Modern models (like Gemini 1.5 Pro) support up to <span class="highlight-purple">2 Million tokens</span>, allowing entire codebases or hours of footage to be uploaded directly.</p>
+                        </div>
+                    <div class="float-card" style="display: flex; flex-direction: column; justify-content: center; gap: 15px; height: 100%;">
+                        <h4 class="highlight-cyan">Why use tokens?</h4>
+                        <ul>
+                            <li><strong>Efficiency:</strong> Avoids needing a database for every spelling variation.</li>
+                            <li><strong>Robustness:</strong> Handles spelling mistakes and typos by processing sub-word tokens.</li>
+                            <li><strong>Symbolism:</strong> Easily processes math symbols and programming syntax.</li>
+                        </ul>
+                    </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 24: How AI Models Are Trained -->
+            <div class="slide">
+                <div class="slide-header">
+                    <div class="meta-text">The Lifecycle of Model Creation</div>
+                    <h2>The 3-Phase Training Process</h2>
+                </div>
+                <div class="slide-body">
+                    <div class="cards-grid-3">
+                        <div class="float-card">
+                            <div class="meta-text" style="color: var(--accent-cyan);">Phase 1</div>
+                            <h3 style="margin-bottom:12px;">Pre-Training</h3>
+                            <p style="color: var(--text-secondary); line-height: 1.6;">Model reads petabytes of raw internet text. Plays trillions of rounds of fill-in-the-blanks to establish baseline grammar and broad facts. Result is a **Base Model** (hard to converse with).</p>
+                        </div>
+                        <div class="float-card">
+                            <div class="meta-text" style="color: var(--accent-blue);">Phase 2</div>
+                            <h3 style="margin-bottom:12px;">Fine-Tuning (SFT)</h3>
+                            <p style="color: var(--text-secondary); line-height: 1.6;">Instructs the base model how to act like a chatbot. Human annotators write thousands of ideal Prompt-and-Answer pairs (e.g. "Write a poem" ➔ poem text) to format responses.</p>
+                        </div>
+                        <div class="float-card">
+                            <div class="meta-text" style="color: var(--accent-purple);">Phase 3</div>
+                            <h3 style="margin-bottom:12px;">Alignment (RLHF)</h3>
+                            <p style="color: var(--text-secondary); line-height: 1.6;">Tames the model for safety. Humans rank outputs. A reward model guides updates to prioritize safety, honesty, and helpfulness. Alternatively, Anthropic uses Constitutional AI principles.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 25: The OSINT Matrix (Part 1) -->
+            <div class="slide">
+                <div class="slide-header">
+                    <div class="meta-text">Tool Selection: OSINT Matrix</div>
+                    <h2>LLM Comparison: Grok, Gemini & Claude</h2>
+                </div>
+                <div class="slide-body">
+                    <div class="content-scroll" style="width: 100%;">
+                        <table class="matrix-table">
+                            <thead>
+                                <tr>
+                                    <th>Model</th>
+                                    <th>Primary Bias / Focus</th>
+                                    <th>Architectural Strength</th>
+                                    <th>Strategic Utility</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="highlight-cyan" style="font-weight: 700; font-size: 1.1rem;">Grok (xAI)</td>
+                                    <td>Real-time X (Twitter) stream, live web content, unfiltered speech.</td>
+                                    <td>Low-latency streaming integration.</td>
+                                    <td><strong>Crisis Monitoring:</strong> Tracking breaking events, local protests, narratives.</td>
+                                </tr>
+                                <tr>
+                                    <td class="highlight-blue" style="font-weight: 700; font-size: 1.1rem;">Gemini (Google)</td>
+                                    <td>Multimodal graph, Google web indexes, YouTube assets.</td>
+                                    <td>Massive context window (2M+) + native multimodality.</td>
+                                    <td><strong>Media Intel:</strong> Scraping transcripts, ground surveillance, audio/geo-intel.</td>
+                                </tr>
+                                <tr>
+                                    <td class="highlight-purple" style="font-weight: 700; font-size: 1.1rem;">Claude (Anthropic)</td>
+                                    <td>Regulatory materials, academic publications, Constitutional safety.</td>
+                                    <td>High precision, factual density, formatting compliance.</td>
+                                    <td><strong>Intel Synthesis:</strong> Processing leaked archives, PDFs, tax filings without hallucinations.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 26: The OSINT Matrix (Part 2) -->
+            <div class="slide">
+                <div class="slide-header">
+                    <div class="meta-text">Tool Selection: OSINT Matrix</div>
+                    <h2>LLM Comparison: DeepSeek, Qwen, Kimi & ChatGPT</h2>
+                </div>
+                <div class="slide-body">
+                    <div class="content-scroll" style="width: 100%;">
+                        <table class="matrix-table">
+                            <thead>
+                                <tr>
+                                    <th>Model</th>
+                                    <th>Primary Bias / Focus</th>
+                                    <th>Architectural Strength</th>
+                                    <th>Strategic Utility</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td style="color:#2dd4bf; font-weight: 700; font-size: 1.1rem;">DeepSeek</td>
+                                    <td>Technical crawls, massive code/math, open weights.</td>
+                                    <td>Highly cost-efficient Mixture-of-Experts.</td>
+                                    <td><strong>Cyber Intel:</strong> Network protocol audits, exploit parsing, shell automation.</td>
+                                </tr>
+                                <tr>
+                                    <td style="color:#fb7185; font-weight: 700; font-size: 1.1rem;">Qwen (Alibaba)</td>
+                                    <td>Non-Western web spaces, Chinese/Russian/Asian regional portals.</td>
+                                    <td>Regional linguistical comprehension.</td>
+                                    <td><strong>Cross-Border Tracking:</strong> Analyzing Eastern platforms (Weibo, Telegram channels).</td>
+                                </tr>
+                                <tr>
+                                    <td style="color:#38bdf8; font-weight: 700; font-size: 1.1rem;">Kimi (Moonshot)</td>
+                                    <td>Financial, regulatory, and corporate dossiers.</td>
+                                    <td>Optimized long-document search.</td>
+                                    <td><strong>Dossier Processing:</strong> Digesting thousands of pages of briefs/transcripts.</td>
+                                </tr>
+                                <tr>
+                                    <td style="color:#f43f5e; font-weight: 700; font-size: 1.1rem;">ChatGPT (OpenAI)</td>
+                                    <td>General global web data, synthetic reasoning datasets.</td>
+                                    <td>Advanced logical planning and code execution.</td>
+                                    <td><strong>Threat Modeling:</strong> Building scraping pipelines, target profiles.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 27: Operational Nuances: Why Training Matters -->
+            <div class="slide">
+                <div class="slide-header">
+                    <div class="meta-text">Deep-dive for Tech Analysts</div>
+                    <h2>Why Training Architecture Matters</h2>
+                </div>
+                <div class="slide-body">
+                    <div class="slide-layout-split">
+                        <div class="float-card content-scroll">
+                            <ul>
+                                <li class="fragment"><strong>Real-time vs Static (Grok vs Others):</strong> Static models rely on sluggish search APIs. Grok pulls raw citizen-journalist reports and sentiment updates directly from X during breaking crises.</li>
+                                <li class="fragment"><strong>Native Multimodality (Gemini vs Claude):</strong> Claude translates video frames to intermediate descriptions, losing subtle elements. Gemini scans pixels and waveforms directly to locate audio cues and visual anomalies.</li>
+                                <li class="fragment"><strong>Constitutional Censorship:</strong> Western models (Claude) are aligned to refuse hazardous prompts. For analyzing raw cyber threats, hate speech logs, or malware source code, open-weight models (DeepSeek) are needed.</li>
+                            </ul>
+                        </div>
+                        <div class="float-card" style="display: flex; flex-direction: column; justify-content: center; align-items: center; border-color: rgba(59, 130, 246, 0.35); height: 100%;">
+                            <h4 class="highlight-blue" style="margin-bottom:15px;">Regional Nuance</h4>
+                            <p style="line-height: 1.6; text-align: center;">Western models frequently over-sanitize or misunderstand regional idioms from Central, East, or South Asia. Alibaba's Qwen parses local forum discussions with far greater cultural accuracy.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 28: LLM Pitfalls: Hallucinations -->
+            <div class="slide">
+                <div class="slide-header">
+                    <div class="meta-text">System Limitations</div>
+                    <h2>The Hallucination Problem</h2>
+                </div>
+                <div class="slide-body">
+                    <div class="slide-layout-split">
+                        <div class="float-card content-scroll">
+                            <p style="margin-bottom:20px;">Because LLMs generate text based on mathematical token distributions, they do not verify truths against a hard database. If they encounter a gap in their parameters, they confidently fabricate plausible-sounding falsehoods.</p>
+                            <ul>
+                                <li class="fragment"><strong>Mitigation: Refusal Training:</strong> Developers train models to recognize their own uncertainty, teaching them to output <em>"I don't know"</em>.</li>
+                                <li class="fragment"><strong>Mitigation: Web Search Tools (RAG):</strong> Models pause generation, emit search queries, and load facts into their short-term context window.</li>
+                            </ul>
+                        </div>
+                        <div class="float-card" style="display: flex; flex-direction: column; justify-content: center; align-items: center; border-color: rgba(239, 68, 68, 0.35); height: 100%;">
+                            <h4 style="color: #f87171; margin-bottom: 15px; font-size: clamp(1.2rem, 2.5vw, 1.6rem);">Authoritative Tone Bias</h4>
+                            <p style="line-height: 1.6; text-align: center;">In training data, answers are written authoritatively. When an AI guesses, it copies that same confident structure, completely hiding its lack of fact-checking.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 29: The "Swiss Cheese" Problem: Math & Spelling -->
+            <div class="slide">
+                <div class="slide-header">
+                    <div class="meta-text">System Limitations</div>
+                    <h2>The "Swiss Cheese" Profile</h2>
+                </div>
+                <div class="slide-body">
+                    <div class="slide-layout-split">
+                        <div class="float-card content-scroll">
+                            <p style="font-weight: 700; color: var(--accent-cyan); margin-bottom: 8px;">1. Compute-per-Token Limits (Why Math Fails)</p>
+                            <p style="color: var(--text-secondary); margin-bottom: 20px; line-height: 1.6;">Models perform a static amount of calculations per token generated. If forced to output a complex arithmetic result instantly, they guess and fail. **Mitigation:** Force the model to think step-by-step or run Python code.</p>
+                            <p style="font-weight: 700; color: var(--accent-purple); margin-bottom: 8px;">2. Tokenization Blindness (Why Spelling Fails)</p>
+                            <p style="color: var(--text-secondary); line-height: 1.6;">Models do not see individual letters. They process text in chunks. "ubiquitous" is read as 3 opaque tokens, making it hard to count letters or locate the 4th character. **Mitigation:** Write Python scripts to handle word arrays.</p>
+                        </div>
+                        <div class="float-card" style="display: flex; flex-direction: column; justify-content: center; align-items: center; border-color: rgba(168, 85, 247, 0.35); height: 100%;">
+                            <h4 class="highlight-purple" style="margin-bottom: 12px;">The Strawberry Riddle</h4>
+                            <p style="text-align: center; line-height: 1.6;">Why does AI fail to count the 'r's in "strawberry"? Because it sees the word as token IDs, not the characters `s-t-r-a-w-b-e-r-r-y`. Outsource spelling to Code Interpreters.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 30: Google SynthID Updates -->
+            <div class="slide">
+                <div class="slide-header">
+                    <div class="meta-text">Recent Tech Updates</div>
+                    <h2>Google SynthID Watermarking</h2>
+                </div>
+                <div class="slide-body">
+                    <div class="slide-layout-split">
+                        <div class="float-card content-scroll">
+                            <ul>
+                                <li class="fragment"><strong>Massive Adoption:</strong> Invisible watermarking applied to over 100 billion images/videos and 60,000 years of audio files.</li>
+                                <li class="fragment"><strong>Search & Chrome Integrations:</strong> Users can right-click in Chrome or use Circle-to-Search to inspect if an image was generated/edited with AI.</li>
+                                <li class="fragment"><strong>SynthID Two:</strong> Cross-industry transparency standard adopted by Google, OpenAI, Kakao, and Levin Labs.</li>
+                                <li class="fragment">Automatically integrated into Google's new editing tool, **Google Picks**.</li>
+                            </ul>
+                        </div>
+                        <div class="float-card" style="display: flex; flex-direction: column; justify-content: center; align-items: center; border-color: rgba(0, 242, 254, 0.35); height: 100%;">
+                            <h4 class="highlight-cyan" style="margin-bottom:15px;">SynthID Scale</h4>
+                            <h3 style="font-size: clamp(3rem, 6vw, 4.5rem); color: var(--accent-cyan); text-shadow: 0 0 15px rgba(0,242,254,0.3)">100B+</h3>
+                            <p style="text-align: center; margin-top: 10px;">Images & videos watermarked globally to verify origin and combat deepfakes.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 31: Gemini Omni Updates -->
+            <div class="slide">
+                <div class="slide-header">
+                    <div class="meta-text">Recent Tech Updates</div>
+                    <h2>Gemini Omni World Model</h2>
+                </div>
+                <div class="slide-body">
+                    <div class="slide-layout-split">
+                        <div class="float-card content-scroll">
+                            <ul>
+                                <li class="fragment"><strong>Foundational World Model:</strong> Merges Gemini's logic with generative media, understanding physical properties (gravity, momentum).</li>
+                                <li class="fragment"><strong>Conversational Video Editing:</strong> Upload footage and edit it using natural commands (e.g., changing camera perspectives to 360°).</li>
+                                <li class="fragment"><strong>Environmental Transformation:</strong> Alter styles (e.g., turn a video claymation) or swap backdrops while preserving the movement.</li>
+                                <li class="fragment"><strong>Availability:</strong> Gemini Omni Flash is live for AI Premium subscribers.</li>
+                            </ul>
+                        </div>
+                        <div class="float-card" style="display: flex; flex-direction: column; justify-content: center; align-items: center; border-color: rgba(168, 85, 247, 0.35); height: 100%;">
+                            <h4 class="highlight-purple" style="margin-bottom:15px;">Intuitive Physics</h4>
+                            <p style="text-align: center; line-height: 1.6;">Unlike older pixel-generation tools, Omni builds an internal model of physical laws, generating realistic kinetic dynamics and shadows.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 32: OSINT Analytical Cheat Codes -->
+            <div class="slide">
+                <div class="slide-header">
+                    <div class="meta-text">Analytical Execution</div>
+                    <h2>OSINT Shortcut Cheat Codes</h2>
+                </div>
+                <div class="slide-body">
+                    <div class="cards-grid-3">
+                        <div class="float-card">
+                            <h3 class="highlight-cyan" style="margin-bottom:12px;">TL;DR & compare</h3>
+                            <p style="line-height: 1.6; color: var(--text-secondary);"><strong>TL;DR:</strong> Summarizes massive PDFs, news dumps, or articles immediately.<br><br><strong>compare:</strong> Generates cross-referencing tables mapping similarities between two targets.</p>
+                        </div>
+                        <div class="float-card">
+                            <h3 class="highlight-blue" style="margin-bottom:12px;">red team & truth</h3>
+                            <p style="line-height: 1.6; color: var(--text-secondary);"><strong>red team:</strong> Commands the AI to act as an adversary, challenging assumptions.<br><br><strong>truth:</strong> Inhibits default validation bias, forcing the model to evaluate facts critically.</p>
+                        </div>
+                        <div class="float-card">
+                            <h3 class="highlight-purple" style="margin-bottom:12px;">strat, ops & system</h3>
+                            <p style="line-height: 1.6; color: var(--text-secondary);"><strong>strat:</strong> Big-picture positioning.<br><strong>ops:</strong> Bulleted, instruction-only lists without fluff.<br><strong>system:</strong> Automates structural models and blueprints.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 33: OSINT Formatting & Persona Cheat Codes -->
+            <div class="slide">
+                <div class="slide-header">
+                    <div class="meta-text">Formatting & Tone Control</div>
+                    <h2>Tone & Persona Codes</h2>
+                </div>
+                <div class="slide-body">
+                    <div class="slide-layout-split">
+                        <div class="float-card content-scroll">
+                            <ul>
+                                <li class="fragment"><strong>ELI5 / ELI10:</strong> "Explain Like I'm 5 (or 10)" strips complicated terminology from technical documentation.</li>
+                                <li class="fragment"><strong>listify:</strong> Immediately reorganizes a block of text into structured lists.</li>
+                                <li class="fragment"><strong>jargonize / humanize:</strong> Dial technical language up to sound like an expert, or down to sound like natural human prose.</li>
+                                <li class="fragment"><strong>mood / voice:</strong> Inject explicit emotional styles, or mimic historical figures and specific speakers.</li>
+                            </ul>
+                        </div>
+                        <div class="float-card" style="display: flex; flex-direction: column; justify-content: center; gap: 15px; height: 100%;">
+                            <h4 class="highlight-cyan">Code Combinations</h4>
+                            <p style="line-height: 1.6; color: var(--text-secondary);">Combine commands to compound effects:</p>
+                            <div style="font-family: monospace; font-size: clamp(0.95rem, 1.6vw, 1.25rem); background: rgba(0,0,0,0.3); padding: 16px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.08);">
+                                "[strat] + [truth]: Analyze this strategy report"
+                            </div>
+                            <div style="font-family: monospace; font-size: clamp(0.95rem, 1.6vw, 1.25rem); background: rgba(0,0,0,0.3); padding: 16px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.08);">
+                                "[humanize] + [listify]: Rewrite this code audit log"
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 34: Model Context Protocol (MCP) -->
+            <div class="slide">
+                <div class="slide-header">
+                    <div class="meta-text">Modern Standards</div>
+                    <h2>Model Context Protocol (MCP)</h2>
+                </div>
+                <div class="slide-body">
+                    <div class="slide-layout-split">
+                        <div class="float-card content-scroll">
+                            <p style="margin-bottom:20px;">MCP is an open standard that enables developers to build secure, bidirectional integrations between AI models and local or remote data sources.</p>
+                            <ul>
+                                <li class="fragment"><strong>Standardizing Tools:</strong> Replaces custom API code with a unified client-server architecture.</li>
+                                <li class="fragment"><strong>Decoupled Architecture:</strong> A single MCP server allows multiple IDEs and LLM clients to access databases, files, and local commands safely.</li>
+                                <li class="fragment"><strong>Security Boundary:</strong> Users retain absolute control over access permissions, limiting what files and APIs the AI can query.</li>
+                            </ul>
+                        </div>
+                        <div class="float-card" style="display: flex; flex-direction: column; justify-content: center; gap: 15px; height: 100%;">
+                            <h4 class="highlight-cyan">The MCP Loop</h4>
+                            <div style="font-family: monospace; font-size: clamp(0.95rem, 1.6vw, 1.2rem); line-height: 1.8; text-align: center; background: rgba(0,0,0,0.3); padding: 20px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.08);">
+                                [LLM Client / IDE]<br>
+                                ⬍ (MCP Standard Protocols)<br>
+                                [Local MCP Server]<br>
+                                ⬍ (Secure Boundaries)<br>
+                                [Databases / Local Files / APIs]
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 35: Nepal's AI Ecosystem -->
+            <div class="slide">
+                <div class="slide-header">
+                    <div class="meta-text">Regional Innovations</div>
+                    <h2>Nepal's AI Ecosystem & Infrastructure</h2>
+                </div>
+                <div class="slide-body">
+                    <div class="cards-grid-2">
+                        <div class="float-card">
+                            <h3 class="highlight-cyan" style="margin-bottom:15px;">Diyo.ai & HimalayaAI</h3>
+                            <p style="line-height: 1.6; color: var(--text-secondary); margin-bottom: 12px;"><strong>Diyo.ai:</strong> Headquartered in Lalitpur, creators of Golu, a conversational chatbot specialized in Nepali dialects and localized content.</p>
+                            <p style="line-height: 1.6; color: var(--text-secondary);"><strong>HimalayaAI:</strong> Community-driven open-source models for Devanagari script. Developed **GyanDeep**, an AI tutor for remote rural students.</p>
+                        </div>
+                        <div class="float-card">
+                            <h3 class="highlight-blue" style="margin-bottom:15px;">Blanxer, Dlytica & Sovereignty</h3>
+                            <p style="line-height: 1.6; color: var(--text-secondary); margin-bottom: 12px;"><strong>Blanxer (Sambad.io):</strong> Multi-channel inbox automation. Synchronizes local e-commerce stores with Pathao logistics.</p>
+                            <p style="line-height: 1.6; color: var(--text-secondary); margin-bottom: 12px;"><strong>Dlytica:</strong> Real-time telecommunication big-data analytics (Ncell).</p>
+                            <p style="line-height: 1.6; color: var(--text-secondary);"><strong>Sovereignty:</strong> Media discussions prioritizing local infrastructure and ethical data aggregation to limit foreign model dependencies.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 36: Crazy Stories of AI -->
+            <div class="slide">
+                <div class="slide-header">
+                    <div class="meta-text">AIs in Action</div>
+                    <h2>Crazy Stories of AI Empowerment</h2>
+                </div>
+                <div class="slide-body">
+                    <div class="slide-layout-split">
+                        <div class="float-card content-scroll">
+                            <p style="font-weight: 700; color: var(--accent-cyan); margin-bottom: 10px;">1. Bypassing Cancer Prognoses</p>
+                            <ul style="margin-bottom: 20px;">
+                                <li><strong>Sid Sijbrandij (GitLab Founder):</strong> Fed 25TB of medical records to AI pipelines, discovered a missed German clinical treatment, developed 19 personalized DNA vaccines. Relapse-free since 2025.</li>
+                                <li><strong>Paul Conyngham:</strong> Utilized ChatGPT and AlphaFold to map his terminal dog Rosie's tumor DNA. Built a custom mRNA vaccine, shrinking tumors by 74%.</li>
+                            </ul>
+                            <p style="font-weight: 700; color: var(--accent-purple); margin-bottom: 10px;">2. Greenhouse Automation in Hokkaido</p>
+                            <ul>
+                                <li>Non-tech farmer Hiroki Tomiyasu programmed $5 ESP32 chips using ChatGPT to manage a 100-hectare farm. Control vents via messaging apps, diagnose broccoli diseases, and track satellite vegetation indices.</li>
+                            </ul>
+                        </div>
+                        <div class="float-card" style="display: flex; flex-direction: column; justify-content: center; align-items: center; border-color: rgba(168, 85, 247, 0.35); height: 100%;">
+                            <h4 class="highlight-purple" style="margin-bottom:15px;">The Democratic Shift</h4>
+                            <p style="text-align: center; line-height: 1.6;">AI enables non-developers to code hardware systems, analyze genomics, and run satellite analysis without engineering teams.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 37: Next Class & Software Concepts -->
+            <div class="slide">
+                <div class="slide-header">
+                    <div class="meta-text">Looking Forward</div>
+                    <h2>Next Class Topics & Vibe Coding</h2>
+                </div>
+                <div class="slide-body">
+                    <div class="slide-layout-split">
+                        <div class="float-card content-scroll">
+                            <p style="font-weight: 700; color: var(--accent-cyan); margin-bottom: 10px;">Vibe Coding & System Architecture:</p>
+                            <ul style="margin-bottom: 20px;">
+                                <li>Programming languages (focusing on Python implementation).</li>
+                                <li>Frontend UI/UX: premium layouts, responsive aesthetics.</li>
+                                <li>Backends, scalable databases, and server configurations.</li>
+                                <li>Application security and scaling principles.</li>
+                            </ul>
+                            <p style="font-weight: 700; color: var(--accent-purple); margin-bottom: 10px;">Proprietary Software Systems:</p>
+                            <p style="color: var(--text-secondary); line-height: 1.6;">Currently developing next-generation automation software, digital identity modules, and system integration tools designed for localized high-scale performance (unnamed to preserve confidentiality).</p>
+                        </div>
+                        <div class="float-card" style="display: flex; flex-direction: column; justify-content: center; align-items: center; border-color: rgba(0, 242, 254, 0.35); height: 100%;">
+                            <h3 style="font-size: clamp(1.4rem, 2.5vw, 1.8rem); color: var(--accent-cyan); text-align: center; margin-bottom: 15px;">Software Vibe Coding</h3>
+                            <p style="text-align: center; line-height: 1.6;">Translating intuitive human design logic into running production systems using generative AI agents as code-writing partners.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Slide Navigation Counter (Left Bottom) -->
+    <div id="slide-counter">1 / 37</div>
+
+    <!-- Navigation Controls (Right Bottom) -->
+    <div class="controls">
+        <button class="nav-btn" onclick="navigateSlide(-1)">◀</button>
+        <button class="nav-btn" onclick="navigateSlide(1)">▶</button>
+    </div>
+
+    <!-- Interactive Help Modal -->
+    <div id="help-modal">
+        <h4>Keyboard Controls</h4>
+        <p><strong>Next Slide:</strong> Space, Enter, PageDown, Right Arrow</p>
+        <p><strong>Previous Slide:</strong> Backspace, PageUp, Left Arrow</p>
+        <p><strong>First / Last Slide:</strong> Home / End</p>
+        <p><strong>Fullscreen Mode:</strong> F key (or double-click screen)</p>
+        <button id="help-close" onclick="toggleHelp(false)">Got It</button>
+    </div>
+
+    <!-- Presentation Engine JS -->
+    <script>
+        // Track presentation state
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const progressBar = document.getElementById('progress-bar');
+        const counter = document.getElementById('slide-counter');
+        const helpModal = document.getElementById('help-modal');
+
+        // Total slides
+        const totalSlides = slides.length;
+
+        // Initialize fragments state per slide
+        const slideFragments = [];
+        slides.forEach((slide, sIdx) => {
+            const frags = slide.querySelectorAll('.fragment');
+            slideFragments[sIdx] = {
+                elements: frags,
+                activeIndex: -1
+            };
+        });
+
+        // Navigate presentation
+        function navigateSlide(direction) {
+            const currentFrags = slideFragments[currentSlide];
+
+            // If going forward, check if we have remaining invisible fragments in the active slide
+            if (direction === 1 && currentFrags.elements.length > 0 && currentFrags.activeIndex < currentFrags.elements.length - 1) {
+                currentFrags.activeIndex++;
+                currentFrags.elements[currentFrags.activeIndex].classList.add('visible');
+                return;
+            }
+
+            // If going backward, check if we should hide fragments first before changing slide
+            if (direction === -1 && currentFrags.elements.length > 0 && currentFrags.activeIndex >= 0) {
+                currentFrags.elements[currentFrags.activeIndex].classList.remove('visible');
+                currentFrags.activeIndex--;
+                return;
+            }
+
+            // Otherwise, move slide index
+            let targetSlide = currentSlide + direction;
+
+            // Bounds checks
+            if (targetSlide < 0 || targetSlide >= totalSlides) return;
+
+            // Update slide classes for slide transition
+            slides[currentSlide].classList.remove('active');
+            if (direction === 1) {
+                slides[currentSlide].classList.add('prev');
+            } else {
+                slides[currentSlide].classList.remove('prev');
+            }
+
+            currentSlide = targetSlide;
+            slides[currentSlide].classList.remove('prev');
+            slides[currentSlide].classList.add('active');
+
+            // Reset fragments in next/prev slide if navigating backward or forward completely
+            if (direction === 1) {
+                // If moving forward to new slide, reset its fragment index to -1
+                slideFragments[currentSlide].activeIndex = -1;
+                slideFragments[currentSlide].elements.forEach(el => el.classList.remove('visible'));
+            } else {
+                // If moving backward, show all fragments of the previous slide as visible
+                const targetFrags = slideFragments[currentSlide];
+                targetFrags.activeIndex = targetFrags.elements.length - 1;
+                targetFrags.elements.forEach(el => el.classList.add('visible'));
+            }
+
+            updateIndicators();
+        }
+
+        // Jump to first or last slide
+        function jumpToSlide(index) {
+            slides[currentSlide].classList.remove('active', 'prev');
+            currentSlide = index;
+            // Clean active classes
+            slides.forEach((slide, sIdx) => {
+                slide.classList.remove('active', 'prev');
+                if (sIdx < currentSlide) {
+                    slide.classList.add('prev');
+                }
+            });
+            slides[currentSlide].classList.add('active');
+
+            // Reset fragments
+            slideFragments[currentSlide].activeIndex = -1;
+            slideFragments[currentSlide].elements.forEach(el => el.classList.remove('visible'));
+
+            updateIndicators();
+        }
+
+        // Update Counter and Progress Bar width
+        function updateIndicators() {
+            counter.innerText = `${currentSlide + 1} / ${totalSlides}`;
+            const percentage = ((currentSlide) / (totalSlides - 1)) * 100;
+            progressBar.style.width = `${percentage}%`;
+        }
+
+        // Toggle Keyboard Shortcuts dialog
+        function toggleHelp(show) {
+            if (show) {
+                helpModal.classList.add('open');
+            } else {
+                helpModal.classList.remove('open');
+            }
+        }
+
+        // Keyboard navigation setup
+        document.addEventListener('keydown', (e) => {
+            // Do not navigate if help modal is open and Esc is pressed (close it)
+            if (helpModal.classList.contains('open')) {
+                if (e.key === 'Escape') {
+                    toggleHelp(false);
+                }
+                return;
+            }
+
+            switch(e.key) {
+                case 'ArrowRight':
+                case 'Spacebar':
+                case ' ':
+                case 'Enter':
+                case 'PageDown':
+                    e.preventDefault();
+                    navigateSlide(1);
+                    break;
+                case 'ArrowLeft':
+                case 'Backspace':
+                case 'PageUp':
+                    e.preventDefault();
+                    navigateSlide(-1);
+                    break;
+                case 'Home':
+                    e.preventDefault();
+                    jumpToSlide(0);
+                    break;
+                case 'End':
+                    e.preventDefault();
+                    jumpToSlide(totalSlides - 1);
+                    break;
+                case 'f':
+                case 'F':
+                    e.preventDefault();
+                    toggleFullscreen();
+                    break;
+            }
+        });
+
+        // Touch Swipe Controls
+        let touchstartX = 0;
+        let touchendX = 0;
+
+        const viewport = document.getElementById('presentation-viewport');
+        viewport.addEventListener('touchstart', (e) => {
+            touchstartX = e.changedTouches[0].screenX;
+        }, false);
+
+        viewport.addEventListener('touchend', (e) => {
+            touchendX = e.changedTouches[0].screenX;
+            handleSwipe();
+        }, false);
+
+        function handleSwipe() {
+            const threshold = 50;
+            if (touchendX < touchstartX - threshold) {
+                // Swipe Left -> Next
+                navigateSlide(1);
+            }
+            if (touchendX > touchstartX + threshold) {
+                // Swipe Right -> Prev
+                navigateSlide(-1);
+            }
+        }
+
+        // Fullscreen Toggle
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(err => {
+                    console.log(`Error attempting to enable full-screen mode: ${err.message}`);
+                });
+            } else {
+                document.exitFullscreen();
+            }
+        }
+
+        // Double-click toggle fullscreen
+        document.addEventListener('dblclick', () => {
+            toggleFullscreen();
+        });
+
+        // Initialize progress width
+        updateIndicators();
+    </script>
+</body>
+</html>
