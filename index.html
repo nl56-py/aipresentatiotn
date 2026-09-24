@@ -660,7 +660,6 @@
                                 <img src="nl bhattarai.png" alt="NL Bhattarai" onerror="this.style.display='none'">
                                 <div>
                                     <span style="font-size: clamp(1.1rem, 2vw, 1.4rem)">Presented by NL Bhattarai</span>
-                                    <div style="font-size: clamp(0.85rem, 1.5vw, 1rem); font-weight: normal; color: var(--text-secondary)">Cognitive Psychologist & AI Practitioner</div>
                                 </div>
                             </div>
                         </div>
@@ -671,8 +670,8 @@
                                 <li>The Genesis of Computation (Enigma Story)</li>
                                 <li>What is AI & Current Frontier Trends</li>
                                 <li>The Anatomy & Landscapes of LLMs</li>
-                                <li>SynthID, Gemini Omni & MCP Standard</li>
-                                <li>Nepal AI Ecosystem & Crazy Stories</li>
+                                <li>NID Field Prompting & Multi-Agent Workflows</li>
+                                <li>SynthID, Gemini Omni & Nepal AI Ecosystem</li>
                             </ol>
                         </div>
                     </div>
@@ -1605,7 +1604,126 @@
                 </div>
             </div>
 
-            <!-- SLIDE 34: Model Context Protocol (MCP) -->
+            <!-- SLIDE 34: Prompt Engineering for NID Field Staff -->
+            <div class="slide">
+                <div class="slide-header">
+                    <div class="meta-text">Intelligence & Field Operations</div>
+                    <h2>Prompt Engineering for NID Field Staff</h2>
+                </div>
+                <div class="slide-body">
+                    <div class="slide-layout-split">
+                        <div class="float-card content-scroll">
+                            <p style="font-weight: 700; color: var(--accent-cyan); margin-bottom: 10px;">The 5-D Tactical Prompt Framework:</p>
+                            <ul>
+                                <li class="fragment"><strong>1. Disclose Persona:</strong> Set role explicitly: <em>"Act as an Intelligence Debriefing Officer & OSINT Specialist at National Investigation Department..."</em></li>
+                                <li class="fragment"><strong>2. Data Ingestion:</strong> Provide raw incident notes, timestamped log entries, suspect aliases, vehicle registrations, and informant snippets.</li>
+                                <li class="fragment"><strong>3. Deductive Task:</strong> Isolate verifiable facts from hearsay, map entity networks, and calculate threat velocity.</li>
+                                <li class="fragment"><strong>4. Defense Boundaries:</strong> Enforce zero-hallucination rules: <em>"Do not extrapolate beyond supplied logs. Mark unconfirmed reports with [UNVERIFIED]."</em></li>
+                                <li class="fragment"><strong>5. Deliverable Schema:</strong> Request standardized formats: Chronological Timeline, Entity Matrix, and Threat Level (Low / Medium / High / Critical).</li>
+                            </ul>
+                        </div>
+                        <div class="float-card" style="display: flex; flex-direction: column; justify-content: center; gap: 12px; height: 100%; border-color: rgba(0, 242, 254, 0.3);">
+                            <h4 class="highlight-cyan" style="margin-bottom: 5px;">Field Prompt Template (Copy-Paste)</h4>
+                            <div style="font-family: monospace; font-size: clamp(0.85rem, 1.4vw, 1.05rem); line-height: 1.6; background: rgba(0,0,0,0.35); padding: 16px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.08); color: var(--text-primary);">
+                                <span style="color: var(--accent-purple); font-weight: 700;">[ROLE]:</span> Senior NID Intelligence Analyst<br>
+                                <span style="color: var(--accent-cyan); font-weight: 700;">[INPUT]:</span> &lt;field_notes&gt; Raw field surveillance data &lt;/field_notes&gt;<br>
+                                <span style="color: var(--accent-green); font-weight: 700;">[TASK]:</span> Extract: (1) Key actors & aliases, (2) Timestamped event sequence, (3) Inconsistencies between witness statements<br>
+                                <span style="color: #f87171; font-weight: 700;">[CONSTRAINT]:</span> Flag any uncorroborated claims. Do not guess.<br>
+                                <span style="color: var(--accent-blue); font-weight: 700;">[FORMAT]:</span> Classified Executive Briefing with Risk Matrix
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 35: Practical AI Agents: NotebookLM, ChatGPT & Gemini -->
+            <div class="slide">
+                <div class="slide-header">
+                    <div class="meta-text">Applied Investigation Toolkit</div>
+                    <h2>Practical AI Agents: NotebookLM, ChatGPT & Gemini</h2>
+                </div>
+                <div class="slide-body">
+                    <div class="cards-grid-3">
+                        <div class="float-card" style="border-color: rgba(52, 211, 153, 0.35);">
+                            <div class="meta-text" style="color: var(--accent-green);">Multi-Source Synthesis</div>
+                            <h3 class="highlight-green" style="margin-bottom: 10px;">NotebookLM</h3>
+                            <p style="font-weight: 600; color: var(--text-primary); margin-bottom: 8px;">Video & Dossier Intelligence</p>
+                            <ul style="line-height: 1.5; color: var(--text-secondary); font-size: 0.95rem;">
+                                <li><strong>Video Summarization:</strong> Ingest YouTube links or surveillance videos to extract verbatim timestamps and key speakers.</li>
+                                <li><strong>Source-Grounded Q&A:</strong> Cites answers strictly from uploaded PDFs, interrogation logs, and audio transcripts.</li>
+                                <li><strong>Audio Overview:</strong> Generates a two-host deep dive audio podcast for rapid field briefing on the move.</li>
+                            </ul>
+                        </div>
+                        <div class="float-card" style="border-color: rgba(244, 63, 94, 0.35);">
+                            <div class="meta-text" style="color: #f43f5e;">Deep OSINT Investigation</div>
+                            <h3 style="color: #f43f5e; margin-bottom: 10px;">ChatGPT Deep Research</h3>
+                            <p style="font-weight: 600; color: var(--text-primary); margin-bottom: 8px;">Autonomous Web Profiling</p>
+                            <ul style="line-height: 1.5; color: var(--text-secondary); font-size: 0.95rem;">
+                                <li><strong>Autonomous Deep Search:</strong> Executes multi-tier web sweeps across registries, corporate filings, and gazettes.</li>
+                                <li><strong>Entity Link Analysis:</strong> Connects offshore shell entities, hidden cross-directorships, and digital footprints.</li>
+                                <li><strong>Exhaustive Dossier:</strong> Generates structured 15-page investigative reports with hyperlinked evidence.</li>
+                            </ul>
+                        </div>
+                        <div class="float-card" style="border-color: rgba(59, 130, 246, 0.35);">
+                            <div class="meta-text" style="color: var(--accent-blue);">Real-Time & Multimodal</div>
+                            <h3 class="highlight-blue" style="margin-bottom: 10px;">Google Gemini</h3>
+                            <p style="font-weight: 600; color: var(--text-primary); margin-bottom: 8px;">News & Ground Media Intel</p>
+                            <ul style="line-height: 1.5; color: var(--text-secondary); font-size: 0.95rem;">
+                                <li><strong>Live News Synthesis:</strong> Ingests regional news portals to detect unrest spikes, coordinated narratives, and propaganda.</li>
+                                <li><strong>Visual & Audio Intel:</strong> Upload drone footage, CCTV stills, or intercepted audio for instant anomaly parsing.</li>
+                                <li><strong>Dialect Translation:</strong> Translates regional local languages and dialects directly from audio waveforms.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 36: Integrated Field Investigation Pipeline -->
+            <div class="slide">
+                <div class="slide-header">
+                    <div class="meta-text">End-to-End Operational Architecture</div>
+                    <h2>The Multi-Agent Field Investigation Pipeline</h2>
+                </div>
+                <div class="slide-body">
+                    <div class="slide-layout-split">
+                        <div class="float-card content-scroll">
+                            <p style="margin-bottom: 15px; font-weight: 700; color: var(--accent-cyan);">The 4-Stage Autonomous Intelligence Loop:</p>
+                            <div style="display: flex; flex-direction: column; gap: 12px;">
+                                <div style="border-left: 3px solid var(--accent-blue); padding-left: 12px;">
+                                    <strong>Phase 1: Real-Time Signal Detection (Gemini / Grok)</strong>
+                                    <p style="color: var(--text-secondary); font-size: 0.95rem;">Scan regional media, citizen reports, and news portals for breaking unrest or coordinated disinfo campaigns.</p>
+                                </div>
+                                <div style="border-left: 3px solid #f43f5e; padding-left: 12px;">
+                                    <strong>Phase 2: Deep OSINT & Entity Profiling (ChatGPT Research Mode)</strong>
+                                    <p style="color: var(--text-secondary); font-size: 0.95rem;">Perform automated multi-step background checks across company registries, public tenders, and international records.</p>
+                                </div>
+                                <div style="border-left: 3px solid var(--accent-green); padding-left: 12px;">
+                                    <strong>Phase 3: Multi-Source Grounding (NotebookLM)</strong>
+                                    <p style="color: var(--text-secondary); font-size: 0.95rem;">Ingest field transcripts, surveillance video notes, and witness statements into a closed notebook for cited Q&A and audio briefing.</p>
+                                </div>
+                                <div style="border-left: 3px solid var(--accent-purple); padding-left: 12px;">
+                                    <strong>Phase 4: Structured Reporting & Local Security (Claude / MCP)</strong>
+                                    <p style="color: var(--text-secondary); font-size: 0.95rem;">Draft standardized intelligence briefs with verifiable threat scoring under strict local boundary controls.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="float-card" style="display: flex; flex-direction: column; justify-content: center; align-items: center; border-color: rgba(168, 85, 247, 0.35); height: 100%;">
+                            <h4 class="highlight-purple" style="margin-bottom: 15px; font-size: 1.3rem;">Operational Flow</h4>
+                            <div style="font-family: monospace; font-size: clamp(0.9rem, 1.5vw, 1.15rem); line-height: 2; text-align: center; color: var(--text-primary);">
+                                [Breaking News / Field Signal]<br>
+                                <span style="color: var(--accent-blue);">▼ (Gemini News Ingestion)</span><br>
+                                [Entity & Background Sweep]<br>
+                                <span style="color: #f43f5e;">▼ (ChatGPT Deep Research)</span><br>
+                                [Multi-Video / Audio Synthesis]<br>
+                                <span style="color: var(--accent-green);">▼ (NotebookLM Grounded Notebook)</span><br>
+                                [Final Classified Briefing Product]
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 37: Model Context Protocol (MCP) -->
             <div class="slide">
                 <div class="slide-header">
                     <div class="meta-text">Modern Standards</div>
@@ -1635,7 +1753,7 @@
                 </div>
             </div>
 
-            <!-- SLIDE 35: Nepal's AI Ecosystem -->
+            <!-- SLIDE 38: Nepal's AI Ecosystem -->
             <div class="slide">
                 <div class="slide-header">
                     <div class="meta-text">Regional Innovations</div>
@@ -1658,7 +1776,7 @@
                 </div>
             </div>
 
-            <!-- SLIDE 36: Crazy Stories of AI -->
+            <!-- SLIDE 39: Crazy Stories of AI -->
             <div class="slide">
                 <div class="slide-header">
                     <div class="meta-text">AIs in Action</div>
@@ -1685,7 +1803,7 @@
                 </div>
             </div>
 
-            <!-- SLIDE 37: Next Class & Software Concepts -->
+            <!-- SLIDE 40: Next Class & Software Concepts -->
             <div class="slide">
                 <div class="slide-header">
                     <div class="meta-text">Looking Forward</div>
@@ -1716,7 +1834,7 @@
     </div>
 
     <!-- Slide Navigation Counter (Left Bottom) -->
-    <div id="slide-counter">1 / 37</div>
+    <div id="slide-counter">1 / 40</div>
 
     <!-- Navigation Controls (Right Bottom) -->
     <div class="controls">
