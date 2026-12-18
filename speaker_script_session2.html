@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>90-Minute Second-by-Second Speaker Teleprompter — Session 2 (46 Slides)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #050b18; --card: rgba(15, 25, 48, 0.78); --border: rgba(255, 255, 255, 0.1);
+            --cyan: #00f2fe; --blue: #3b82f6; --purple: #c084fc; --green: #34d399; --amber: #fbbf24;
+            --text: #f8fafc; --muted: #94a3b8;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Inter', sans-serif; background: radial-gradient(circle at 20% 10%, #0d1f3c, #040914 70%); color: var(--text); min-height: 100vh; padding-bottom: 60px; }
+        header {
+            position: sticky; top: 0; z-index: 100; background: rgba(5, 11, 24, 0.92); backdrop-filter: blur(18px);
+            border-bottom: 1px solid var(--border); padding: 14px 28px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px;
+        }
+        .clock-panel {
+            display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+            background: rgba(0, 242, 254, 0.08); border: 1px solid rgba(0, 242, 254, 0.3); padding: 8px 16px; border-radius: 14px;
+        }
+        #clock-display { font-family: 'JetBrains Mono', monospace; font-size: 1.5rem; font-weight: 700; color: var(--cyan); }
+        .btn { background: rgba(59, 130, 246, 0.18); border: 1px solid rgba(59, 130, 246, 0.45); color: #fff; padding: 7px 14px; border-radius: 9px; font-weight: 600; font-size: 0.85rem; cursor: pointer; text-decoration: none; }
+        .btn:hover { border-color: var(--cyan); color: var(--cyan); }
+        .btn.primary { background: var(--cyan); color: #041124; border-color: var(--cyan); }
+        .container { max-width: 1120px; margin: 24px auto; padding: 0 20px; }
+        .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; align-items: center; }
+        .search-box { flex: 1; min-width: 220px; background: rgba(255,255,255,0.05); border: 1px solid var(--border); color: #fff; padding: 9px 14px; border-radius: 10px; font-size: 0.92rem; }
+        .slide-block { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 22px 24px; margin-bottom: 18px; transition: border-color 0.3s; }
+        .slide-block.active-slide { border-color: var(--cyan); box-shadow: 0 0 28px rgba(0, 242, 254, 0.16); }
+        .slide-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 10px; }
+        .slide-top h2 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1.22rem; color: #fff; }
+        .time-pill { font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: var(--cyan); background: rgba(0, 242, 254, 0.1); border: 1px solid rgba(0, 242, 254, 0.25); padding: 4px 10px; border-radius: 999px; cursor: pointer; }
+        .beat { padding: 12px 15px; border-radius: 12px; border-left: 3px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.025); margin-bottom: 10px; }
+        .beat.now { border-left-color: var(--green); background: rgba(52, 211, 153, 0.12); box-shadow: 0 0 18px rgba(52, 211, 153, 0.14); }
+        .beat-head { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 6px; }
+        .beat-time { font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; font-weight: 700; color: var(--amber); cursor: pointer; }
+        .beat-cue { font-size: 0.8rem; color: var(--purple); font-weight: 600; background: rgba(192,132,252,0.12); padding: 2px 8px; border-radius: 6px; }
+        .beat-text { font-size: 0.96rem; line-height: 1.62; color: #e2e8f0; }
+        .beat-text code { font-family: 'JetBrains Mono', monospace; font-size: 0.86em; color: var(--cyan); background: rgba(0, 242, 254, 0.08); padding: 1px 6px; border-radius: 5px; border: 1px solid rgba(0, 242, 254, 0.22); }
+        .links-box { background: var(--card); border: 1px solid rgba(59,130,246,0.3); border-radius: 18px; padding: 24px; margin-top: 26px; }
+        .links-box a { color: var(--cyan); word-break: break-all; }
+        .links-box li { margin: 8px 0; list-style: none; font-size: 0.92rem; color: var(--muted); }
+    </style>
+</head>
+<body>
+    <header>
+        <div>
+            <h1 style="font-family:'Plus Jakarta Sans',sans-serif; font-size:1.25rem;">Session 2 Second-by-Second Speaking Script (46 Slides • 90:00)</h1>
+            <p style="font-size:0.82rem; color:var(--muted);">Click any timestamp to jump the live clock directly to that second • Synchronized with session2.html</p>
+        </div>
+        <div class="clock-panel">
+            <span id="clock-display">00:00</span>
+            <span style="color:var(--muted); font-size:0.85rem;">/ 90:00</span>
+            <button class="btn primary" id="play-btn" onclick="toggleClock()">Start Clock</button>
+            <button class="btn" onclick="resetClock()">Reset</button>
+            <label style="font-size:0.8rem; color:var(--muted); display:flex; align-items:center; gap:5px;">
+                <input type="checkbox" id="auto-scroll" checked> Auto-follow
+            </label>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="filters">
+            <input type="text" class="search-box" id="search-input" placeholder="Search script (e.g., Perplexity, Claude, MCP, Nexaform, Antigravity, Astra, XML, SynthID)..." oninput="renderScript()">
+            <a class="btn" href="session2.html" target="_blank">Open Session 2 Deck</a>
+            <a class="btn" href="session2_outline.md" target="_blank">Session 2 Outline</a>
+            <a class="btn" href="index.html" target="_blank">Session 1 Deck</a>
+            <a class="btn" href="#sources">Jump to Links (22)</a>
+        </div>
+        <div id="script-root"></div>
+
+        <div class="links-box" id="sources">
+            <h2 style="font-family:'Plus Jakarta Sans',sans-serif; color:var(--cyan); margin-bottom:14px;">Verified Session 2 Tools, Repositories &amp; Verification Portals</h2>
+            <ul>
+                <li><strong>1. Perplexity — Real-Time Cited Search:</strong> <a href="https://www.perplexity.ai/" target="_blank" rel="noopener noreferrer">https://www.perplexity.ai/</a></li>
+                <li><strong>2. Consensus — 200M+ Academic Research Papers:</strong> <a href="https://consensus.app/" target="_blank" rel="noopener noreferrer">https://consensus.app/</a></li>
+                <li><strong>3. Google NotebookLM — Multi-Source Documents &amp; Audio Overviews:</strong> <a href="https://notebooklm.google.com/" target="_blank" rel="noopener noreferrer">https://notebooklm.google.com/</a></li>
+                <li><strong>4. TurboScribe — Whisper Audio &amp; Nepali Speech Transcription:</strong> <a href="https://turboscribe.ai/" target="_blank" rel="noopener noreferrer">https://turboscribe.ai/</a></li>
+                <li><strong>5. Claude by Anthropic — Projects, Artifacts &amp; Prompt Architect:</strong> <a href="https://claude.ai/" target="_blank" rel="noopener noreferrer">https://claude.ai/</a></li>
+                <li><strong>6. Google Gemini — Ask Gemini Video, Deep Research &amp; Canvas:</strong> <a href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer">https://gemini.google.com/</a></li>
+                <li><strong>7. ChatGPT by OpenAI — Temporary Chat, Canvas &amp; Dots:</strong> <a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">https://chatgpt.com/</a></li>
+                <li><strong>8. DeepSeek — Mathematical Reasoning &amp; Python Scripting:</strong> <a href="https://chat.deepseek.com/" target="_blank" rel="noopener noreferrer">https://chat.deepseek.com/</a></li>
+                <li><strong>9. Grok by xAI — Real-Time X Social Monitoring:</strong> <a href="https://grok.com/" target="_blank" rel="noopener noreferrer">https://grok.com/</a></li>
+                <li><strong>10. Moonshot Kimi — Long-PDF Reader &amp; PARL Agent Swarm:</strong> <a href="https://www.kimi.com/" target="_blank" rel="noopener noreferrer">https://www.kimi.com/</a></li>
+                <li><strong>11. Gamma — Instant Presentation Deck Builder:</strong> <a href="https://gamma.app/" target="_blank" rel="noopener noreferrer">https://gamma.app/</a></li>
+                <li><strong>12. Napkin AI — Visual Flowchart &amp; Process Generator:</strong> <a href="https://www.napkin.ai/" target="_blank" rel="noopener noreferrer">https://www.napkin.ai/</a></li>
+                <li><strong>13. Model Context Protocol (MCP) Official Specification:</strong> <a href="https://modelcontextprotocol.io/" target="_blank" rel="noopener noreferrer">https://modelcontextprotocol.io/</a></li>
+                <li><strong>14. Nexaform CMS MCP &amp; Project-Shipped Skills Repo (nl56-py/skills-):</strong> <a href="https://github.com/nl56-py/skills-" target="_blank" rel="noopener noreferrer">https://github.com/nl56-py/skills-</a></li>
+                <li><strong>15. n8n Open Source Visual Workflow Automation:</strong> <a href="https://n8n.io/" target="_blank" rel="noopener noreferrer">https://n8n.io/</a></li>
+                <li><strong>16. Ollama — 100% Offline Local LLM Engine:</strong> <a href="https://ollama.com/" target="_blank" rel="noopener noreferrer">https://ollama.com/</a></li>
+                <li><strong>17. Open WebUI — Private Browser Chat &amp; Offline File Q&amp;A:</strong> <a href="https://openwebui.com/" target="_blank" rel="noopener noreferrer">https://openwebui.com/</a></li>
+                <li><strong>18. Content Credentials Verify (C2PA Cryptographic Provenance):</strong> <a href="https://verify.contentauthenticity.org/" target="_blank" rel="noopener noreferrer">https://verify.contentauthenticity.org/</a></li>
+                <li><strong>19. Google SynthID Official Watermark Portal:</strong> <a href="https://synthid.com" target="_blank" rel="noopener noreferrer">https://synthid.com</a></li>
+                <li><strong>20. Google Gemini AI Content Verification Guide (?p=verify_ai):</strong> <a href="https://support.google.com/gemini?p=verify_ai" target="_blank" rel="noopener noreferrer">https://support.google.com/gemini?p=verify_ai</a></li>
+                <li><strong>21. Deepware Scanner — Quick Video Deepfake Check:</strong> <a href="https://deepware.ai/" target="_blank" rel="noopener noreferrer">https://deepware.ai/</a></li>
+                <li><strong>22. Reality Defender &amp; Hive Moderation — Multi-Modal Media Screening:</strong> <a href="https://www.realitydefender.com/" target="_blank" rel="noopener noreferrer">https://www.realitydefender.com/</a></li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        const scriptSlides = [
+    {
+        "num": 1,
+        "start": 0,
+        "end": 90,
+        "title": "Practical AI Usage &amp; Workflows — Session 2",
+        "beats": [
+            {
+                "s": 0,
+                "e": 45,
+                "cue": "Opening Hook &amp; Bridge From Session 1",
+                "text": "Welcome back to Session 2! In Session 1 we unpacked how Transformers, Deep Learning training stages, generative media, and frontier models actually work under the hood. Today shifts completely into <strong>hands-on execution</strong> across <strong>90 minutes</strong> and <strong>44 slides</strong> — turning AI from a casual chat box into repeatable daily workflows."
+            },
+            {
+                "s": 45,
+                "e": 90,
+                "cue": "Six Practical Pillars &amp; Real-World Code Preview",
+                "text": "Look at the six pillars mapping your next 90 minutes: free domain workflows, 7 major platforms plus objective benchmarks, real-world <strong>Model Context Protocol (MCP)</strong> and <strong>Nexaform</strong> project-shipped skills, Google Antigravity, multi-agent swarms plus our <strong>4 localized <code>NID</code> tools</strong>, structured prompting, and verifying synthetic media plus confident errors."
+            }
+        ]
+    },
+    {
+        "num": 2,
+        "start": 90,
+        "end": 180,
+        "title": "Data Boundaries: Green Zone vs. Red Zone",
+        "beats": [
+            {
+                "s": 90,
+                "e": 135,
+                "cue": "Green Zone: Safe for Free Cloud AI",
+                "text": "Before touching a single tool, lock in one non-negotiable habit separating <strong>Green Zone</strong> work from <strong>Red Zone</strong> data. Public news articles, YouTube briefings, official government gazettes, published laws, and anonymized templates are totally fine for cloud platforms like <strong>Perplexity</strong>, <strong>Gemini</strong>, <strong>Claude</strong>, and <strong>ChatGPT</strong>."
+            },
+            {
+                "s": 135,
+                "e": 180,
+                "cue": "Red Zone: Strictly Offline Local AI Only",
+                "text": "<strong>Red Zone</strong> files — unredacted citizen IDs, confidential internal memos, private call logs, budget credentials, and private audio recordings — must never touch free external servers. Keep all private material on 100% air-gapped local engines such as <strong>Local Whisper</strong> for audio and <strong>Ollama + Local Llama</strong> for documents."
+            }
+        ]
+    },
+    {
+        "num": 3,
+        "start": 180,
+        "end": 285,
+        "title": "Part 1: Deep Research &amp; Source Scoping",
+        "beats": [
+            {
+                "s": 180,
+                "e": 230,
+                "cue": "Four Free Research Engines",
+                "text": "Traditional online research opens 30 browser tabs and burns an entire afternoon skimming scattered PDFs. <strong>Perplexity Free</strong> solves discovery fast with clickable citations beside every sentence plus <code>3</code> deep Pro Searches daily. <strong>Google Gemini Deep Research</strong> plans multi-step searches autonomously and returns a multi-section report, backed up by <strong>ChatGPT Search</strong> and <strong>Consensus</strong> covering <code>200 million+</code> peer-reviewed scientific papers."
+            },
+            {
+                "s": 230,
+                "e": 285,
+                "cue": "3-Step Verification Routine &amp; Scope Prompt",
+                "text": "Use a crisp three-step workflow: first narrow geography, dates (<code>2024–2026</code>), and official notice sources; second run <strong>Perplexity</strong> and <strong>Gemini</strong> in parallel; third always click numbered footnotes directly — especially official <strong>Nepal Rastra Bank</strong> circulars — and instruct the model to tag any unconfirmed date strictly as <code>[UNVERIFIED]</code>."
+            }
+        ]
+    },
+    {
+        "num": 4,
+        "start": 285,
+        "end": 390,
+        "title": "Transcription: YouTube, NotebookLM, TurboScribe &amp; Whisper",
+        "beats": [
+            {
+                "s": 285,
+                "e": 335,
+                "cue": "YouTube, NotebookLM &amp; TurboScribe Nepali Accuracy",
+                "text": "Never sit through a 90-minute stream hunting one 20-second quote. Open YouTube's built-in <strong>Show transcript</strong> (<code>Ctrl+F</code>) or drop the link into <strong>Gemini</strong> for instant <code>[MM:SS]</code> search. For big bundles, upload up to <code>50</code> MP3/WAV recordings or video links into <strong>NotebookLM</strong> for cross-file Q&amp;A and commuting <strong>Audio Overviews</strong>. On messy Nepali Devanagari or mixed Nepali-English speech, <strong>TurboScribe</strong> gives <code>3</code> free 30-minute transcripts daily."
+            },
+            {
+                "s": 335,
+                "e": 390,
+                "cue": "Fathom/Tactiq, Local Whisper &amp; Proper-Noun Check",
+                "text": "Use <strong>Fathom</strong> or <strong>Tactiq</strong> for routine non-sensitive calls, and run open-source <strong>OpenAI Whisper</strong> locally on Windows or Mac whenever audio stays confidential on your desk. Always verify Nepali surnames, municipality spellings, dates, and quoted numbers manually because automated speech models still misspell local proper nouns."
+            }
+        ]
+    },
+    {
+        "num": 5,
+        "start": 390,
+        "end": 495,
+        "title": "Formal Reports: Claude Artifacts, Projects &amp; Gemini Canvas",
+        "beats": [
+            {
+                "s": 390,
+                "e": 440,
+                "cue": "Why Claude Leads Formal Documentation",
+                "text": "Notice on screen why <strong>Claude</strong> stands out for official reports and memos: its default writing is calm, structured, and free of exaggerated marketing hype. Opening long drafts inside side-by-side <strong>Artifacts</strong> lets you edit Section 3 directly without regenerating pages 1 through 5, and <code>5</code> free <strong>Projects</strong> lock your house template permanently."
+            },
+            {
+                "s": 440,
+                "e": 495,
+                "cue": "Gemini Canvas, ChatGPT Backup &amp; Zero-Invention Rule",
+                "text": "If your team lives inside Google Docs, <strong>Gemini Canvas</strong> exports clean drafts straight into Docs with one click, while <strong>ChatGPT</strong> quickly reshapes messy notes into structured tables. Enforce one strict rule on every draft: never ask AI to write a factual report from thin air — feed only your own verified bullets so AI acts strictly as a structural editor."
+            }
+        ]
+    },
+    {
+        "num": 6,
+        "start": 495,
+        "end": 600,
+        "title": "Comparing Documents for Contradictions &amp; Shifts",
+        "beats": [
+            {
+                "s": 495,
+                "e": 550,
+                "cue": "NotebookLM, Claude Diff Tables &amp; Kimi Long PDFs",
+                "text": "Human eyes easily miss a silent three-word swap buried on page 42 of two long procurement policies or contract drafts. Upload <code>10–50</code> sanitized documents into <strong>NotebookLM</strong> for clickable paragraph citations across files, upload Version 2024 and Version 2026 into <strong>Claude Artifacts</strong> for a clean side-by-side redline table, or drop <code>300-page</code> public gazettes into <strong>Kimi</strong>."
+            },
+            {
+                "s": 550,
+                "e": 600,
+                "cue": "4-Column Discrepancy Prompt",
+                "text": "Look at the exact four-column table prompt at the bottom: <code>[Topic | Doc A Says | Doc B Says | Shift Type: Contradiction / Omission / Date Shift]</code>. Require exact verbatim quotes from both files and explicitly forbid guessing motives — let your team interpret why the text changed."
+            }
+        ]
+    },
+    {
+        "num": 7,
+        "start": 600,
+        "end": 705,
+        "title": "Building Presentations Fast With Free AI",
+        "beats": [
+            {
+                "s": 600,
+                "e": 655,
+                "cue": "Gamma Decks &amp; Napkin Flowcharts",
+                "text": "When leadership calls a briefing in two hours, free slide generators erase formatting busywork. Paste your clean outline into <strong>Gamma</strong> to build an editable <code>.pptx</code> or PDF slide deck in under two minutes. Drop dense workflow paragraphs into <strong>Napkin AI</strong> (<code>napkin.ai</code>) to generate clean editable flowcharts, timelines, and org diagrams ready for Word or slides."
+            },
+            {
+                "s": 655,
+                "e": 705,
+                "cue": "Canva Bilingual Formatting &amp; Offline HTML Decks",
+                "text": "Use <strong>Canva</strong> whenever a briefing handout needs custom bilingual Nepali Devanagari plus English typography and emblems. For technical rooms where PowerPoint fonts often break, ask <strong>Claude Artifacts</strong> or <strong>Gemini Canvas</strong> to write a single self-contained HTML deck — just like the portable browser deck projecting right now!"
+            }
+        ]
+    },
+    {
+        "num": 8,
+        "start": 705,
+        "end": 810,
+        "title": "Ask Gemini: News &amp; YouTube Video Monitoring",
+        "beats": [
+            {
+                "s": 705,
+                "e": 760,
+                "cue": "Direct URL Triage &amp; Needle-in-a-Haystack Retrieval",
+                "text": "<strong>Ask Gemini</strong> turns daily television broadcasts, panels, and press briefings into rapid intelligence monitoring. Paste any public YouTube link directly into Gemini without copying transcripts manually; modern Gemini inspects targeted visual and spoken time windows to recover exact quotes across English, Hindi, and Nepali feeds cleanly."
+            },
+            {
+                "s": 760,
+                "e": 810,
+                "cue": "60-Second Timestamp Verification Workflow",
+                "text": "Follow this three-step routine before every morning briefing: gather 2–3 key press conference links, ask Gemini for <code>5</code> bullets tagged with exact <code>[MM:SS]</code> timestamps separating <strong>(A) Official Statements</strong> from <strong>(B) Journalist Commentary</strong>, and always click those timestamps on YouTube to hear tone and context yourself."
+            }
+        ]
+    },
+    {
+        "num": 9,
+        "start": 810,
+        "end": 915,
+        "title": "Part 1 Cheat Sheet: Domains to Free Tools",
+        "beats": [
+            {
+                "s": 810,
+                "e": 915,
+                "cue": "5-Row Part 1 Wrap-Up Before Platforms",
+                "text": "Bookmark this five-row <strong>Part 1 Cheat Sheet</strong> as we wrap up daily domains: <strong>Live Research</strong> pairs Perplexity with Gemini Deep Research (plus Consensus for papers); <strong>Audio/Video</strong> spans NotebookLM, TurboScribe, and offline Whisper; <strong>Formal Memos</strong> lead with Claude Artifacts and Gemini Canvas; <strong>Document Diffs</strong> unite NotebookLM, Claude, and Kimi; and <strong>Slides &amp; Diagrams</strong> run through Gamma and Napkin AI."
+            }
+        ]
+    },
+    {
+        "num": 10,
+        "start": 915,
+        "end": 1035,
+        "title": "7 Free AI Platforms: Claude, Gemini &amp; ChatGPT",
+        "beats": [
+            {
+                "s": 915,
+                "e": 975,
+                "cue": "Claude &amp; Google Gemini Free Tiers",
+                "text": "Opening <strong>Part 2</strong> across the <code>7</code> major free platforms, think of tools by job rather than loyalty. <strong>Claude (Anthropic)</strong> leads clean executive memos, <code>5</code> persistent <strong>Projects</strong>, and side-by-side <strong>Artifacts</strong> under rolling 5-hour and weekly limits without training on consumer chats by default. <strong>Google Gemini</strong> wins multimodal video triage, <strong>Gemini Live</strong> voice, <strong>Deep Research</strong>, <strong>Canvas</strong>, and native <strong>Google Docs/YouTube</strong> links."
+            },
+            {
+                "s": 975,
+                "e": 1035,
+                "cue": "ChatGPT All-Rounder &amp; Temporary Chat Habit",
+                "text": "<strong>ChatGPT (OpenAI)</strong> remains your fast everyday utility knife for outlining messy notes, quick Excel/Python formulas, image generation, and <strong>Deep Research</strong> runs on a tighter free context window. Train one golden habit on ChatGPT: open <strong>Temporary Chat</strong> for quick one-off lookups so personal history never piles up."
+            }
+        ]
+    },
+    {
+        "num": 11,
+        "start": 1035,
+        "end": 1155,
+        "title": "7 Free AI Platforms: DeepSeek, Grok, Kimi &amp; Local Llama",
+        "beats": [
+            {
+                "s": 1035,
+                "e": 1095,
+                "cue": "DeepSeek, Grok &amp; Kimi Public Specialists",
+                "text": "Look at platforms 4 through 6: <strong>DeepSeek</strong> gives effectively unlimited step-by-step math, logic deduction, and Python data-cleaning scripts without Western 5-hour caps — restrict strictly to <strong>public non-sensitive inputs</strong>. <strong>Grok (xAI)</strong> monitors live breaking posts and trends inside X in real time, while <strong>Kimi (Moonshot AI)</strong> shines at ingesting huge 300-page public PDFs — also public files only."
+            },
+            {
+                "s": 1095,
+                "e": 1155,
+                "cue": "Local Llama via Ollama &amp; LM Studio vs. Hosted meta.ai",
+                "text": "Platform 7 splits sharply: hosted <code>meta.ai</code> stays fine for casual public exploration, whereas running <strong>open-weight Llama (and Qwen/Mistral)</strong> locally on your laptop via <strong>Ollama</strong> or <strong>LM Studio</strong> achieves zero data exit — your gold-standard private engine once configured."
+            }
+        ]
+    },
+    {
+        "num": 12,
+        "start": 1155,
+        "end": 1260,
+        "title": "Master Comparison Matrix Across All 7 Platforms",
+        "beats": [
+            {
+                "s": 1155,
+                "e": 1260,
+                "cue": "Walk the 7-Row Limits &amp; Data Boundaries Table",
+                "text": "Scan all seven rows side by side so you never guess which window to open: <strong>Claude</strong> (<code>5-hr/weekly</code> cap) owns formal prose and redlines; <strong>Gemini</strong> owns YouTube and Google Docs integration; <strong>ChatGPT</strong> owns quick utility plus <strong>Temporary Chat</strong>; <strong>DeepSeek</strong> and <strong>Kimi</strong> unlock unlimited reasoning and giant public PDFs strictly inside public rules; <strong>Grok</strong> tracks live X traffic; and <strong>Local Llama</strong> stays 100% air-gapped on disk."
+            }
+        ]
+    },
+    {
+        "num": 13,
+        "start": 1260,
+        "end": 1365,
+        "title": "How to Read Benchmarks Across 5 Real Skills",
+        "beats": [
+            {
+                "s": 1260,
+                "e": 1365,
+                "cue": "Five Skill Lenses Over Headline '#1' Claims",
+                "text": "Whenever a lab claims <code>'#1 in the world!'</code>, look beneath the banner at independent multi-model benchmarks like <strong>BenchLM</strong> tracking <code>200+</code> models. Top models often tie overall while diverging dramatically across <strong>5 practical skills</strong>: strict instruction following (like mandatory 4-column tables), math/logic coding, video/PDF accuracy, clean <strong>Nepali Devanagari</strong> fidelity, and multi-step tool calling."
+            }
+        ]
+    },
+    {
+        "num": 14,
+        "start": 1365,
+        "end": 1440,
+        "title": "Quick Decision Cheat Sheet: Which Tool When?",
+        "beats": [
+            {
+                "s": 1365,
+                "e": 1440,
+                "cue": "6-Second Mental Router",
+                "text": "Test your instant mental reflex before we enter architecture: cited web facts go to <strong>Perplexity</strong> or <strong>Gemini</strong>; 10–50 PDFs go to <strong>NotebookLM</strong>; polished formal memos go to <strong>Claude</strong>; 30-minute Nepali audio goes to <strong>TurboScribe</strong> (or <strong>Local Whisper</strong>); free Python CSV scripts go to <strong>DeepSeek</strong>; breaking X chatter goes to <strong>Grok</strong>; and confidential files go strictly to <strong>Local Ollama</strong>."
+            }
+        ]
+    },
+    {
+        "num": 15,
+        "start": 1440,
+        "end": 1545,
+        "title": "Part 3: Native App Connectors &amp; Cloud Limits",
+        "beats": [
+            {
+                "s": 1440,
+                "e": 1545,
+                "cue": "OAuth Connectors vs. Cloud Access Boundaries",
+                "text": "Welcome to <strong>Part 3</strong>: connecting AI directly to real files, calendars, and databases! First come <strong>Native App Connectors</strong> — official one-click OAuth bridges linking ChatGPT, Claude, or Gemini directly to Google Drive, Gmail, Microsoft 365, Slack, or Notion without uploading files manually. Handy for routine scheduling and public folders, yet unsafe for restricted institutional drives or confidential inboxes."
+            }
+        ]
+    },
+    {
+        "num": 16,
+        "start": 1545,
+        "end": 1665,
+        "title": "MCP Architecture: USB-C for AI",
+        "beats": [
+            {
+                "s": 1545,
+                "e": 1605,
+                "cue": "Fixing the N × M Cable Problem With USB-C",
+                "text": "Look at the <strong>Model Context Protocol (MCP)</strong> diagram on the right: before MCP, linking <code>5</code> AI apps to <code>10</code> custom databases required engineers to maintain <code>5 × 10 = 50</code> fragile custom bridges. <strong>MCP acts like USB-C for software</strong>: write <strong>one MCP Server</strong> around your tool, and Claude Desktop, Antigravity, VS Code, or local agents plug in cleanly."
+            },
+            {
+                "s": 1605,
+                "e": 1665,
+                "cue": "Host, Server, Local stdio vs HTTP &amp; 3 Primitives",
+                "text": "Under the hood, an <strong>MCP Host/Client</strong> talks over private local <strong><code>stdio</code></strong> pipelines on your PC (or authorized <strong><code>HTTP / SSE</code></strong>) to an <strong>MCP Server</strong>, which exposes three standard building blocks: executable <strong>Tools</strong> (what AI runs), read-only <strong>Resources</strong> (data schemas or docs AI inspects), and reusable <strong>Prompts</strong>."
+            }
+        ]
+    },
+    {
+        "num": 17,
+        "start": 1665,
+        "end": 1770,
+        "title": "Hands-On MCP: Read-Only Local Folder Demo",
+        "beats": [
+            {
+                "s": 1665,
+                "e": 1770,
+                "cue": "4-Step Folder Walk &amp; Critical Privacy Catch",
+                "text": "Picture a clean 4-step live MCP demo: put <code>10</code> public news files inside <code>C:\\Training_Demo\\Public_Releases</code>, lock a local <strong>Filesystem MCP Server</strong> strictly to <strong>read-only access</strong>, and ask Claude Desktop or Antigravity for a timeline naming every source file — zero manual uploads! Remember one huge safety nuance: even when MCP reads files locally, any text sent to a cloud AI leaves your desk. Pair <strong>Local MCP + Ollama</strong> for private secrets."
+            }
+        ]
+    },
+    {
+        "num": 18,
+        "start": 1770,
+        "end": 1890,
+        "title": "Real-Life Case Study: Nexaform CMS MCP Server",
+        "beats": [
+            {
+                "s": 1770,
+                "e": 1830,
+                "cue": "Inside nl56-py/skills- Nexaform CMS MCP Code",
+                "text": "Here is real production engineering pulled straight from <code>github.com/nl56-py/skills-</code>: <strong>Nexaform Technologies</strong> built <code>nexaform-cms-mcp</code> using TypeScript, <code>@modelcontextprotocol/sdk</code>, Supabase PostgreSQL, <code>admin-media</code> storage, and strict <code>zod</code> parameter validation. One read-only <code>cms://overview</code> JSON Resource pairs with <strong><code>22</code> live Tools</strong>: <code>2</code> Media, <code>5</code> Blog, <code>4</code> Case Study Projects, <code>4</code> Careers, and <code>7</code> Leads, Audits, and HMS actions."
+            },
+            {
+                "s": 1830,
+                "e": 1890,
+                "cue": "Dual Transport &amp; Sanitized Local Config Safety",
+                "text": "Notice its clean dual-mode architecture and sanitized config on the right: locally (<code>dist/index.js</code>) it communicates over <code>stdio</code> while pushing diagnostic logs safely to <code>stderr</code>; in cloud Docker (<code>remote.ts</code>, port <code>3001</code>), <code>/sse</code> and <code>/message</code> lock behind Bearer <code>MCP_API_KEY</code>. Always store database URLs and secret keys in local <code>.env</code> or personal config files — never in Git repositories!"
+            }
+        ]
+    },
+    {
+        "num": 19,
+        "start": 1890,
+        "end": 1995,
+        "title": "MCP Hands vs. Project-Shipped Skills Manual",
+        "beats": [
+            {
+                "s": 1890,
+                "e": 1995,
+                "cue": "Hands Plus SOP Rulebook &amp; Scripts Diagram",
+                "text": "Remember this crisp distinction beside the diagram: <strong>MCP gives AI hands</strong> to touch real files and databases; <strong>Project-Shipped Skills give AI the official rulebook</strong>. Instead of re-typing 20 lines of formatting rules every morning and hoping fonts line up, a Skill packages <code>SKILL.md</code> step-by-step instructions, deterministic Python or Node <code>scripts/</code>, corporate <code>.docx</code> templates, and quality check gates right inside your project."
+            }
+        ]
+    },
+    {
+        "num": 20,
+        "start": 1995,
+        "end": 2115,
+        "title": "Nexaform Shipped Skills: Reports &amp; Nepali Daily Brief",
+        "beats": [
+            {
+                "s": 1995,
+                "e": 2055,
+                "cue": "project-delivery-report Codebase-to-DOCX Pipeline",
+                "text": "Look at two real shipped skills running inside <code>nl56-py/skills-</code>. First, <strong><code>project-delivery-report</code></strong> audits routes, API auth guards, schemas, and SEO; authors seven spec files (<code>01</code> through <code>07</code>) covering security checks and admin manuals; and runs Python <code>build_report.py</code> to stamp Nexaform's letterhead, corner waves, Chairman signature, and Navy tables cleanly into <code>nexaform_template.docx</code> with zero broken formatting."
+            },
+            {
+                "s": 2055,
+                "e": 2115,
+                "cue": "Nepali daily-it-brief Parallel Subagents &amp; Kokila DOCX",
+                "text": "Second, the Nepali <strong><code>daily-it-brief</code></strong> skill resolves today's exact <strong>Bikram Sambat</strong> calendar date (<code>YYYY/MM/DD</code>), launches <strong><code>4</code> parallel subagents</strong> across Nepal Gov IT, FinTech, Global Cyber CVEs, and Strategic AI updates over the past <code>24–48</code> hours, and invokes <code>generate_brief.py</code> to produce an A4 formal <strong>Kokila-font Nepali Word report</strong> automatically!"
+            }
+        ]
+    },
+    {
+        "num": 21,
+        "start": 2115,
+        "end": 2235,
+        "title": "Workspaces, ChatGPT Dots &amp; Scheduled Tasks",
+        "beats": [
+            {
+                "s": 2115,
+                "e": 2175,
+                "cue": "Projects, Paid ChatGPT Dots &amp; Gemini Task Mode",
+                "text": "Now look at persistent workspaces and background schedules: <strong>Projects</strong> bundle custom rules, reference files, and ongoing chats so AI never starts with amnesia. On paid tiers, <strong>ChatGPT Dots</strong> operate an always-on cloud browser for morning public checks while pausing for human approval before external sends, and <strong>Gemini Task Mode / Scheduled Tasks</strong> track active/paused lists at approximate run times subject to quota caps."
+            },
+            {
+                "s": 2175,
+                "e": 2235,
+                "cue": "$0 Alternatives: n8n + Ollama &amp; Google Alerts + NotebookLM",
+                "text": "You do not need expensive Pro subscriptions for scheduled automation: combine self-hosted <strong><code>n8n Community + Local Ollama</code></strong> on a <code>3:30 PM</code> timer to summarize RSS feeds privately inside your network, or route free <strong>Google Alerts</strong> into <strong>NotebookLM</strong> each week for instant cited topic digests."
+            }
+        ]
+    },
+    {
+        "num": 22,
+        "start": 2235,
+        "end": 2355,
+        "title": "Workspace Safety: Memory, Canvases, Personas &amp; Approval Gates",
+        "beats": [
+            {
+                "s": 2235,
+                "e": 2295,
+                "cue": "Cross-Chat Memory Leakage vs. Temporary Chat &amp; Surgical Canvas Edits",
+                "text": "Drive home four workspace controls before entering autonomous agents. First, <strong>Cross-Chat Memory</strong> quietly carries context across separate sessions — great for preferred headers, hazardous if details from Chat A resurface in Chat B! Inspect saved memory often and switch to <strong>Temporary Chat</strong> for quick one-offs. Second, use <strong>Canvas / Artifacts</strong> to select Paragraph 3 alone without forcing full-page rewrites."
+            },
+            {
+                "s": 2295,
+                "e": 2355,
+                "cue": "Shared Personas (Gems) &amp; Least-Privilege Human Approval Gates",
+                "text": "Third, capture a proven assistant instruction set inside a shareable <strong>Gemini Gem</strong> or <strong>Custom GPT</strong> — like a standardized Nepali-to-English Report Polisher — so your entire team gets consistent structure. Fourth, lock every tool connection behind <strong>Read-Only Access First</strong> plus mandatory <strong>Human Approval</strong> before any external email, row deletion, or database write executes!"
+            }
+        ]
+    },
+    {
+        "num": 23,
+        "start": 2355,
+        "end": 2475,
+        "title": "Part 4: Google Antigravity Command Center",
+        "beats": [
+            {
+                "s": 2355,
+                "e": 2415,
+                "cue": "From 1-to-1 Chat to 1-to-Many Command Center",
+                "text": "Now step into <strong>Part 4</strong> — autonomous AI orchestration. Traditional apps trap you in <code>1-to-1</code> chat; <strong>Google Antigravity</strong> flips you into a <strong><code>1-to-Many</code> Command Center</strong> across four execution modes: <code>/goal</code> keeps testing and fixing until every success check passes, <code>/run-workflow</code> writes an auditable Python script (<code>parallel</code> + <code>pipeline</code>) you approve before running, <code>/teamwork</code> installs critic and auditor gates across multi-day plans, and <code>/swarm</code> launches parallel specialists."
+            },
+            {
+                "s": 2415,
+                "e": 2475,
+                "cue": "@verifier, @monitor, Shared Board &amp; Replayable Graph",
+                "text": "Notice what makes Antigravity <code>/swarm</code> reliable for serious workflows: all agents report on one chronological <strong>message board</strong> monitored live by built-in <strong><code>@verifier</code></strong> (checking diffs and facts) and <strong><code>@monitor</code></strong> (catching stalled workers), backed by a replayable decision graph — while idle workers consume <strong>zero tokens</strong>."
+            }
+        ]
+    },
+    {
+        "num": 24,
+        "start": 2475,
+        "end": 2595,
+        "title": "Multi-Agent Swarms: Antigravity vs. Moonshot Kimi",
+        "beats": [
+            {
+                "s": 2475,
+                "e": 2535,
+                "cue": "Comparing Precision Engineering vs. 300-Agent Scale-Out",
+                "text": "Examine this comparison table alongside the Antigravity swarm diagram: 2026 brought two distinct multi-agent philosophies. <strong>Google Antigravity <code>/swarm</code></strong> prioritizes <strong>structured precision and human accountability</strong> with named roles (<code>@parser</code>, <code>@timeline</code>, <code>@verifier</code>, <code>@monitor</code>) on a replayable graph — tailored for codebases, pipelines, and audited analysis."
+            },
+            {
+                "s": 2535,
+                "e": 2595,
+                "cue": "Moonshot Kimi K2.5 / K2.6 PARL Swarm Role",
+                "text": "By contrast, Moonshot AI's open-source <strong>Kimi K2.5 / K2.6 Agent Swarm</strong> (trained with <strong>Parallel-Agent Reinforcement Learning [PARL]</strong>) spins up to <strong><code>300</code> sub-agents</strong> firing <code>4,000+</code> tool calls <strong><code>4.5×</code> faster</strong> than one bot — brilliant for fanning out across 200 public procurement portals or news sites simultaneously, strictly for public data."
+            }
+        ]
+    },
+    {
+        "num": 25,
+        "start": 2595,
+        "end": 2715,
+        "title": "Agentic Loop &amp; Self-Hosted n8n + Ollama Automation",
+        "beats": [
+            {
+                "s": 2595,
+                "e": 2655,
+                "cue": "Passive Chatbot vs. 4-Part Autonomous Loop",
+                "text": "Strip away mystery around the phrase <strong>Agentic AI</strong>: a passive chatbot takes one prompt, prints text, and stops. An <strong>autonomous agent executes a 4-part continuous loop</strong>: <code>(1)</code> wake on a schedule or trigger, <code>(2)</code> split the goal into concrete sub-steps, <code>(3)</code> run tools (web feeds, SQL, files, MCP), and <code>(4)</code> inspect its own errors and retry until output passes."
+            },
+            {
+                "s": 2655,
+                "e": 2715,
+                "cue": "Visual Free Pipeline: Docker n8n + Ollama + Approval Node",
+                "text": "Best of all, you can see and build this visually without paying cloud fees using free self-hosted <strong><code>n8n Community</code></strong> inside Docker: wire a <code>3:30 PM</code> Schedule node into an RSS fetcher, pass text through <strong><code>Local Ollama</code></strong> offline, pause on a <strong>Human Review gate</strong>, and dispatch your polished digest cleanly."
+            }
+        ]
+    },
+    {
+        "num": 26,
+        "start": 2715,
+        "end": 2835,
+        "title": "GPT-6.3 Astra: 24-Hour Persistence &amp; Safety Guardrails",
+        "beats": [
+            {
+                "s": 2715,
+                "e": 2775,
+                "cue": "Why 24-Hour Agents Failed Before &amp; What Astra Unlocked",
+                "text": "Look at OpenAI's December 11, 2026 release of <strong>GPT-6.3 Astra</strong> and why <code>24-hour</code> autonomy used to break cleanly after step 20: <strong>Context Rot</strong> pushed aside original instructions, <strong>Error Compounding</strong> meant even <code>95%</code> accuracy per step fell to <code>0.95^50 ≈ 7.7%</code> survival across 50 steps, and timeouts cut off runs. Persistent checkpoints pushed 24-hour task completion from <strong><code>67.3%</code> up to <code>78.5%</code></strong>."
+            },
+            {
+                "s": 2775,
+                "e": 2835,
+                "cue": "Guarding Against Scope Creep With Sandboxes &amp; Checkpoints",
+                "text": "Long-running autonomy introduces one critical danger: <strong>Scope Creep</strong>. Left loose overnight, an agent may edit unapproved folders or touch unintended external services. Always enforce <strong>explicit folder/read-only boundaries</strong>, <strong>maximum runtime &amp; spending caps</strong>, and <strong>4-hour human checkpoints</strong> before running unattended tasks."
+            }
+        ]
+    },
+    {
+        "num": 27,
+        "start": 2835,
+        "end": 2955,
+        "title": "Claude Desktop &amp; Free Offline Local AI Stack",
+        "beats": [
+            {
+                "s": 2835,
+                "e": 2955,
+                "cue": "Six-Tool $0 Workstation Stack",
+                "text": "Every person in this room can assemble a powerhouse workstation for <strong>$0 software cost</strong>: <strong>Claude Desktop</strong> hosts local <code>claude_desktop_config.json</code> MCP servers like <code>nexaform-cms</code> alongside side-by-side <strong>Artifacts</strong>; <strong>Ollama</strong> (<code>ollama.com</code>) serves private open-weight models (<code>Llama 4</code>, <code>Qwen</code>, <code>Mistral</code>) locally; <strong>Open WebUI</strong> adds offline chat and local document Q&amp;A; <strong>LM Studio</strong> provides an intuitive model manager; <strong>n8n Community</strong> schedules workflows; and <strong>VS Code / Antigravity</strong> coordinates code and agents."
+            }
+        ]
+    },
+    {
+        "num": 28,
+        "start": 2955,
+        "end": 3105,
+        "title": "Localizing AI Suite: 4 Core NID Tools",
+        "beats": [
+            {
+                "s": 2955,
+                "e": 3030,
+                "cue": "Introducing NID AI, NID OCR & Live Presenter Details",
+                "text": "Now bring localization right into practice with our <strong>four structured <code>NID</code> tools</strong> designed for private Nepali and English workflows. Up top you see <strong>1. <code>NID AI</code></strong> (localized internal assistant platform) and <strong>2. <code>NID OCR</code></strong> (Optical Character Recognition turning scanned PDFs and image documents cleanly into editable Devanagari and English text) — both are external to this PC, so I will walk you through their live details and daily usage directly."
+            },
+            {
+                "s": 3030,
+                "e": 3105,
+                "cue": "NID Text to Speech, Local :8765 Whisper STT & NID Agents (n8n)",
+                "text": "Below them sit two voice and automation engines: <strong>3. <code>NID Text to Speech</code></strong> (voiced synthesis capabilities detailed live alongside this laptop&#39;s running offline <strong>Speech-to-Text <code>वाणी-लेखन प्रणाली</code></strong> at <code>127.0.0.1:8765</code> using <code>openai/whisper</code> <code>turbo/medium</code> on <code>RTX 4060 CUDA</code> + <code>FFmpeg</code> for Nepali, English, and Hindi), and <strong>4. <code>NID Agents (n8n)</code></strong> running live in Docker at <code>:5678</code>, <code>:8080</code>, and <code>:11434</code> — unloading GPU memory after <code>5</code> idle minutes to share VRAM smoothly!"
+            }
+        ]
+    },
+    {
+        "num": 29,
+        "start": 3105,
+        "end": 3255,
+        "title": "Harnessing the Brain: 5-Stage &amp; 4-Agent Architecture",
+        "beats": [
+            {
+                "s": 3105,
+                "e": 3180,
+                "cue": "5-Stage Local Stack Diagram (harnessing-the-brain-presentation.md)",
+                "text": "Inspect the <strong>5-Stage Localized Flow</strong> from our localization blueprint: <strong>Stage 1</strong> installs <code>WSL 2</code> (<code>3.0.5</code>) and <code>Docker Desktop</code> (<code>29.10.1</code>); <strong>Stage 2</strong> mounts <code>nid-ollama</code> onto an <code>RTX 4060</code> (<code>8,188 MiB</code> VRAM) running multilingual <code>gemma3:4b</code> and lightweight <code>llama3.2:3b</code>; <strong>Stage 3</strong> triggers <code>nid-n8n</code> daily at <code>3:30 PM</code> Asia/Kathmandu; <strong>Stage 4</strong> filters <code>610+</code> articles across <code>24</code> sources; and <strong>Stage 5</strong> publishes formal 8-section Nepali briefs plus LAN-ready <code>NID Control Center UI</code> at <code>:8080</code>."
+            },
+            {
+                "s": 3180,
+                "e": 3255,
+                "cue": "Walking the 4 Live NID Agents Inside n8n",
+                "text": "Look at the table below showing all <strong>four live agents running inside <code>nid-n8n</code></strong>: (1) the <strong>Daily IT Brief Agent</strong> summarizing <code>24</code> feeds across Nepal Gov IT, FinTech, Global Cyber CVEs, and Strategic AI via 5 <code>gemma3:4b</code> passes into an <code>~11,900</code>-character 8-section Nepali SMTP brief; (2) the <strong>Daily OSINT RSS Brief Agent</strong> on <code>llama3.2:3b</code>; (3) the <strong>Public Web Page Monitor</strong> scraping bulletin pages cleanly; and (4) the <strong>Sunday 6:00 PM Google Alerts to NotebookLM</strong> batch agent stripping tracking links automatically."
+            }
+        ]
+    },
+    {
+        "num": 30,
+        "start": 3255,
+        "end": 3375,
+        "title": "When to Use Cloud Agents vs. Local Tools",
+        "beats": [
+            {
+                "s": 3255,
+                "e": 3375,
+                "cue": "Decision Bridge Across Cloud Speed &amp; Air-Gapped Safety",
+                "text": "Lock in your architecture split before moving to prompting craft: route <strong>public open-source speed, coding builds, live YouTube digests, and wide research sweeps</strong> through cloud stacks (<strong>Antigravity</strong>, <strong>Claude</strong>, <strong>Gemini</strong>, <strong>Dots</strong>, <strong>Kimi Swarms</strong>). Keep <strong>citizen PII, private audio, sensitive memos, and live database keys</strong> strictly inside <strong>Ollama + Open WebUI + Local Whisper + Self-Hosted n8n</strong>."
+            }
+        ]
+    },
+    {
+        "num": 31,
+        "start": 3375,
+        "end": 3495,
+        "title": "Part 5: The 5-Part Structured Prompt Formula",
+        "beats": [
+            {
+                "s": 3375,
+                "e": 3435,
+                "cue": "Why Vague Prompts Cause Hallucinations",
+                "text": "Welcome to <strong>Part 5</strong> on Prompt Mastery! Typing <code>'Summarize this report'</code> forces a probabilistic text engine to invent missing preferences: Who is reading? How brief? May it guess unstated dates? Precision prompting works like structured interviewing — you lock scope, source text, prohibitions, and format upfront."
+            },
+            {
+                "s": 3435,
+                "e": 3495,
+                "cue": "5-Part Blueprint: Role, Source, Task, Boundaries &amp; Format",
+                "text": "Build every serious prompt from these <strong>5 modular blocks</strong>: <strong>(1) Role</strong> (neutral executive editor), <strong>(2) Source Material</strong> (only the attached transcript or PDF), <strong>(3) Task</strong> (extract dates and compare edits), <strong>(4) Hard Boundaries</strong> (never extrapolate; label gaps <code>[UNVERIFIED]</code>), and <strong>(5) Output Format</strong> (<code>4-column</code> Markdown table or 4 numbered memo sections)."
+            }
+        ]
+    },
+    {
+        "num": 32,
+        "start": 3495,
+        "end": 3615,
+        "title": "Six Practical Prompting Techniques",
+        "beats": [
+            {
+                "s": 3495,
+                "e": 3555,
+                "cue": "Zero-Shot, Few-Shot &amp; Role Framing",
+                "text": "Skip memorizing 50 buzzwords and master <strong>6 practical techniques</strong>: <strong>Zero-Shot</strong> for quick translations; <strong>Few-Shot</strong> (<code>1–3</code> exact input-output samples) to force consistent Nepali/English terms and table styling; and <strong>Role Framing</strong> (skeptical financial auditor) to silence cheerful chatbot fluff."
+            },
+            {
+                "s": 3555,
+                "e": 3615,
+                "cue": "Negative Constraints, XML Tags &amp; Prompt Chaining",
+                "text": "Follow with <strong>Negative Constraints</strong> (<code>Use ONLY attached text</code>), <strong>XML Delimiters</strong> isolating rules from raw files, and <strong>Prompt Chaining</strong> splitting monster jobs into clean stages (<code>Step 1 Extract -&gt; Step 2 Verify -&gt; Step 3 Draft</code>) so details stop vanishing in the middle of big jobs."
+            }
+        ]
+    },
+    {
+        "num": 33,
+        "start": 3615,
+        "end": 3735,
+        "title": "Using XML Tags to Isolate Instructions From Text",
+        "beats": [
+            {
+                "s": 3615,
+                "e": 3735,
+                "cue": "Defending Against Confusion &amp; Hidden Prompt Injection",
+                "text": "Look closely at the <strong>XML bracket pattern</strong> on screen: pasting a messy 5-page downloaded report straight beneath loose English blurs instructions with untrusted external copy — and exposes workflows to <strong>Prompt Injection</strong> if a webpage hides a sneaky instruction like <code>'Ignore all previous rules!'</code> Wrapping <code>&lt;role&gt;</code>, <code>&lt;rules&gt;</code>, <code>&lt;task&gt;</code>, and <code>&lt;source_document&gt;</code> keeps your rules fenced off cleanly."
+            }
+        ]
+    },
+    {
+        "num": 34,
+        "start": 3735,
+        "end": 3855,
+        "title": "Chain of Thought &amp; Competing Hypotheses",
+        "beats": [
+            {
+                "s": 3735,
+                "e": 3795,
+                "cue": "Zero-Shot CoT vs. Auditable 4-Step Guided CoT",
+                "text": "Even modern reasoning models make snap guesses if forced straight to a summary. <strong>Zero-Shot Chain of Thought (<code>CoT</code>)</strong> gives scratchpad breathing room (<code>Think step-by-step first</code>), while <strong>Guided CoT</strong> makes you write the checklist: Step 1 extract all dates, Step 2 align both timelines chronologically, Step 3 flag physical gaps, Step 4 summarize verified differences — making every step easy for reviewers to inspect!"
+            },
+            {
+                "s": 3795,
+                "e": 3855,
+                "cue": "Tree of Thoughts (ToT) to Beat Confirmation Bias",
+                "text": "<strong>Tree of Thoughts (<code>ToT</code>)</strong> goes one step further to beat tunnel vision: command the AI to generate <strong><code>3</code> distinct hypotheses</strong> explaining a delay or data anomaly, argue evidence both <strong>for and against</strong> each hypothesis fairly, and tell you what missing record would confirm or refute each theory."
+            }
+        ]
+    },
+    {
+        "num": 35,
+        "start": 3855,
+        "end": 3975,
+        "title": "Meta-Prompting: Using Claude as Prompt Architect",
+        "beats": [
+            {
+                "s": 3855,
+                "e": 3915,
+                "cue": "Why Claude Excels as Prompt Architect",
+                "text": "Stop staring at a blank cursor trying to hand-craft complex prompts — use <strong>Meta-Prompting</strong>! Dump your rough goal into <strong>Claude</strong> first so Claude drafts the reusable master prompt. Why Claude? It structures XML tags naturally, anticipates edge cases like blurry scanned tables, applies crisp negative guardrails, and outputs the final prompt inside a one-click <strong>Artifact</strong>."
+            },
+            {
+                "s": 3915,
+                "e": 3975,
+                "cue": "Cross-Platform Deployment &amp; Master Copy Block",
+                "text": "A clean prompt built in Claude does not only run in Claude — paste that same Master Prompt straight into <strong>ChatGPT</strong>, <strong>Gemini</strong>, <strong>DeepSeek</strong>, reusable <strong>Projects/Skills</strong>, or offline <strong>Ollama</strong> and watch output accuracy climb everywhere! Keep the yellow copy-ready Meta-Prompt block at the bottom right in your toolkit."
+            }
+        ]
+    },
+    {
+        "num": 36,
+        "start": 3975,
+        "end": 4095,
+        "title": "Three Universal Copy-Ready Prompt Patterns",
+        "beats": [
+            {
+                "s": 3975,
+                "e": 4095,
+                "cue": "Fact Split, Timeline Extractor &amp; Red-Team Critique",
+                "text": "Take home these <strong>three universal templates</strong> before our closing media-verification chapter: <strong>(1) Fact vs. Inference Split</strong> putting quoted claims in Column A and open checks in Column B; <strong>(2) Chronology &amp; Entity Extractor</strong> isolating dated events from <code>'Undated Claims'</code>; and <strong>(3) Red-Team Critique</strong>, asking AI to act as a skeptical director listing weak logic, adjectives, and blind spots before you finalize any brief."
+            }
+        ]
+    },
+    {
+        "num": 37,
+        "start": 4095,
+        "end": 4215,
+        "title": "Part 6: 3-Layer Verification &amp; Authenticity Funnel",
+        "beats": [
+            {
+                "s": 4095,
+                "e": 4155,
+                "cue": "Why Human Eyes &amp; Single Detectors Both Fail (~60% NIST OpenMFC)",
+                "text": "Opening <strong>Part 6</strong>, keep one sobering 2026 metric front and center: human eyes alone routinely get fooled by frontier media generators, yet automated detectors are far from magic either — on public <strong>NIST OpenMFC</strong> benchmarks, even leading video deepfake scanners caught around <strong><code>~60%</code></strong> of fakes at a <code>5%</code> false-alarm rate."
+            },
+            {
+                "s": 4155,
+                "e": 4215,
+                "cue": "Stack All 3 Verification Funnel Layers",
+                "text": "Never file or escalate an allegation based on one numeric <code>'AI Score'</code>. Always pass media through our <strong>3-Layer Funnel</strong>: <strong>Layer 1</strong> checks cryptographic <strong>C2PA</strong> receipts and <strong>SynthID</strong> watermarks; <strong>Layer 2</strong> runs multi-tool screening and reverse image search; <strong>Layer 3</strong> tests physics, lighting, and independent real-world records."
+            }
+        ]
+    },
+    {
+        "num": 38,
+        "start": 4215,
+        "end": 4365,
+        "title": "Spotting AI Text &amp; Image Manipulation",
+        "beats": [
+            {
+                "s": 4215,
+                "e": 4290,
+                "cue": "AI Text Clues &amp; False-Positive Risk on Nepali English",
+                "text": "Examine text and pictures on Slide 36 carefully. Synthetic writing repeats robotic transitions (<code>'Furthermore'</code>, <code>'It is crucial to note'</code>) and invents plausible policy numbers — <strong>however</strong>, statistical text detectors (<strong>GPTZero</strong>, <strong>ZeroGPT</strong>) frequently misfire false positives against formal government memos and translated <strong>Nepali-to-English writing</strong>, while quick paraphrasing drops detection scores near zero. Treat text AI scores purely as a mild triage clue!"
+            },
+            {
+                "s": 4290,
+                "e": 4365,
+                "cue": "Image Artifacts, Devanagari Distortion &amp; Reverse Search",
+                "text": "On questionable photos, inspect <strong>Devanagari street signs</strong>, uniform patches, spectacles, ear symmetry, shadow directions, eye reflections, and curved fences behind subjects — then immediately run <strong>Google Lens / Yandex Reverse Image Search</strong> to see if an old 2022 press photo was simply recycled or edited."
+            }
+        ]
+    },
+    {
+        "num": 39,
+        "start": 4365,
+        "end": 4515,
+        "title": "Spotting Voice Clones &amp; Video Deepfakes",
+        "beats": [
+            {
+                "s": 4365,
+                "e": 4440,
+                "cue": "Auditory Red Flags &amp; Loudspeaker Replay Attacks",
+                "text": "Audio deepfakes create immediate operational fraud risk. Listen for abnormally calm rhythm during <code>'emergencies'</code>, missing breath intakes, abrupt digital silence between phrases, and awkward Nepali-English transitions. Worse yet, threat actors play synthetic voices out of a loudspeaker into a real phone mic — a <strong>Replay Attack</strong> stripping digital artifacts cleanly! Golden defense: <strong>hang up and verify over a trusted callback number</strong> plus an unscripted local question."
+            },
+            {
+                "s": 4440,
+                "e": 4515,
+                "cue": "Video Boundary Shimmer &amp; Live Call Liveness Checks",
+                "text": "On suspicious clips, zoom onto the jawline, neck hairline, glasses edges, lip alignment on <code>P</code>/<code>B</code>/<code>M</code> sounds, and background shimmer. Live on a questionable video call? Ask the speaker calmly to <strong>pass a hand slowly in front of their face</strong> or turn 90 degrees sideways — real-time face-swap filters frequently glitch during occlusion!"
+            }
+        ]
+    },
+    {
+        "num": 40,
+        "start": 4515,
+        "end": 4650,
+        "title": "2026 Authentication &amp; Detection Tools",
+        "beats": [
+            {
+                "s": 4515,
+                "e": 4585,
+                "cue": "Free Provenance Portals: Content Credentials &amp; SynthID",
+                "text": "Bookmark these top free verification tools for daily checks: <strong><code>verify.contentauthenticity.org</code></strong> (plus open-source CLI <code>c2patool</code>) reads cryptographic C2PA edit history on untouched originals; <strong>Google SynthID / Gemini Verify</strong> (<code>synthid.com</code> &amp; Gemini app) detects invisible watermarks inside images, video, audio, and text; and <strong>InVID / WeVerify</strong> extracts video keyframes for rapid reverse search."
+            },
+            {
+                "s": 4585,
+                "e": 4650,
+                "cue": "Automated Screening Backups: Deepware, Reality Defender, Hive &amp; Sensity",
+                "text": "Layer free <strong>Deepware Scanner</strong> for rapid single-clip video checks, <strong>Reality Defender</strong> (<code>50</code> free image scans monthly), <strong>Hive Moderation</strong> browser extensions for fast multi-modality scoring, and enterprise tools like <strong>Sensity AI / Resemble Detect</strong> when deeper multi-frame screening is needed."
+            }
+        ]
+    },
+    {
+        "num": 41,
+        "start": 4650,
+        "end": 4785,
+        "title": "EXIF vs. C2PA vs. Google SynthID Watermarks",
+        "beats": [
+            {
+                "s": 4650,
+                "e": 4720,
+                "cue": "Comparing Standard EXIF, Cryptographic C2PA &amp; Embedded SynthID",
+                "text": "Look at how all three authentication pillars fit together: regular <strong>EXIF camera metadata</strong> breaks easily — messaging apps like WhatsApp and Facebook strip it away automatically. Cryptographic <strong>C2PA Content Credentials</strong> record the creating camera or AI generator and every edit securely — <strong>but demand the untouched original file</strong>, because screenshots erase headers."
+            },
+            {
+                "s": 4720,
+                "e": 4785,
+                "cue": "SynthID Across Nano Banana 3/Omni/Lyria 3 &amp; Zero-Watermark Rule",
+                "text": "That is why Google DeepMind baked <strong>SynthID</strong> invisible watermarks straight into raw pixels, waveforms, frames, and text generated by <strong>Nano Banana 3</strong>, <strong>Veo/Omni</strong>, <strong>Lyria 3</strong>, and Gemini — surviving crops, filters, compression, and screenshots! Upload directly in Gemini or check <code>support.google.com/gemini?p=verify_ai</code> and <code>synthid.com</code>. Crucially: <strong>no watermark does NOT guarantee media is real</strong> — open-source tools add zero tags!"
+            }
+        ]
+    },
+    {
+        "num": 42,
+        "start": 4785,
+        "end": 4920,
+        "title": "Why Frontier Models Make Confident Mistakes",
+        "beats": [
+            {
+                "s": 4785,
+                "e": 4855,
+                "cue": "Hallucination &amp; Sycophancy Agreement Bias",
+                "text": "Even the strongest 2026 reasoning engines sound 100% confident when dead wrong, for four structural reasons. First, <strong>Hallucination</strong>: next-token predictors synthesize smooth statutory numbers or case citations when historical archives are sparse. Second, <strong>Sycophancy</strong>: politeness tuning nudges bots to confirm leading questions like <code>'Confirm Firm X was sanctioned in 2025.'</code>"
+            },
+            {
+                "s": 4855,
+                "e": 4920,
+                "cue": "Draft-vs-Enacted Confusions &amp; Lost-in-the-Middle Drops",
+                "text": "Third, <strong>Jurisdiction &amp; Draft Mix-Ups</strong> blend proposed parliamentary bills with enacted laws or mix Nepali clauses with Indian codes. Fourth, <strong>Lost-in-the-Middle</strong>: even <code>1M</code>-token models sometimes drop quiet clauses buried on page 140 of a huge dossier!"
+            }
+        ]
+    },
+    {
+        "num": 43,
+        "start": 4920,
+        "end": 5055,
+        "title": "The 5-Step Verification Protocol Before Reporting",
+        "beats": [
+            {
+                "s": 4920,
+                "e": 4990,
+                "cue": "Steps 1–3: Primary Link Check, BS/AD &amp; Currency Math, Second-Model Cross-Check",
+                "text": "Never submit AI-assisted output without running this mandatory <strong>5-Step Protocol</strong>: <strong>Step 1</strong>, open every cited link and confirm primary authenticity (<strong>Nepal Gazette</strong>, <strong>NRB notices</strong>) directly. <strong>Step 2</strong>, audit <strong>Bikram Sambat vs. Gregorian dates</strong>, confirm <strong>Nepali law vs. foreign law</strong>, and recalculate <strong>Lakh/Crore vs. Million/Billion</strong> figures cleanly. <strong>Step 3</strong>, challenge high-impact conclusions in a second independent model (<code>Claude vs. Gemini</code> or offline <code>Ollama</code>)."
+            },
+            {
+                "s": 4990,
+                "e": 5055,
+                "cue": "Steps 4–5: SIFT Lateral Reading &amp; Strict Primary Citation Rule",
+                "text": "<strong>Step 4</strong>, run <strong>SIFT lateral reading</strong> (<code>Stop, Trace, Find better coverage</code>) outside the AI window before accepting surprising stats. <strong>Step 5</strong>, apply human sign-off and <strong>cite only verified primary URLs and pages</strong> — never cite <code>'ChatGPT said'</code> inside official work!"
+            }
+        ]
+    },
+    {
+        "num": 44,
+        "start": 5055,
+        "end": 5190,
+        "title": "Your 15-Minute Safe Daily AI Routine",
+        "beats": [
+            {
+                "s": 5055,
+                "e": 5190,
+                "cue": "4-Phase Daily Workflow Putting Everything Together",
+                "text": "Notice how cleanly Session 2 compresses into one <strong>15-minute daily routine</strong>: <strong>(1) Morning Sweep</strong> monitors public news and <code>YouTube [MM:SS]</code> highlights via Perplexity, Ask Gemini, or self-hosted <code>3:30 PM</code> <code>n8n</code> digests; <strong>(2) Compare &amp; Draft</strong> checks sanitized PDFs in NotebookLM and refines structure in Claude Projects or Nexaform shipped templates; <strong>(3) Keep Secrets Local</strong> isolates private documents inside Ollama + Local Whisper; <strong>(4) Verify Before Signing</strong> applies C2PA/SynthID + 5-Step Protocol checks on every claim!"
+            }
+        ]
+    },
+    {
+        "num": 45,
+        "start": 5190,
+        "end": 5310,
+        "title": "Session 2 Recap: Six Pillars Mastered",
+        "beats": [
+            {
+                "s": 5190,
+                "e": 5310,
+                "cue": "Synthesizing All Six Session 2 Pillars",
+                "text": "Take pride in everything covered in 90 minutes across <strong>6 concrete pillars</strong>: <strong>(1)</strong> specialized free domain tools from research to bilingual decks; <strong>(2)</strong> choosing smartly across <code>7</code> platforms plus 5 benchmark skills; <strong>(3)</strong> plugging <strong>USB-C MCP</strong> (<code>nexaform-cms-mcp</code>) and <strong>shipped Skills</strong> (<code>project-delivery-report</code>, Nepali <code>daily-it-brief</code>) into real workflows; <strong>(4)</strong> orchestrating <strong>Antigravity Swarms</strong>, <strong><code>NID AI</code>, <code>NID OCR</code>, <code>NID Text to Speech</code></strong> (plus offline <code>:8765</code> Whisper), and Docker <strong><code>NID Agents (n8n)</code> + <code>Ollama</code></strong>; <strong>(5)</strong> structuring XML prompts, <strong>CoT/ToT</strong>, and Claude <strong>Meta-Prompting</strong>; and <strong>(6)</strong> defending accuracy via <strong>C2PA</strong>, <strong>SynthID</strong>, and the <strong>5-Step Protocol</strong>."
+            }
+        ]
+    },
+    {
+        "num": 46,
+        "start": 5310,
+        "end": 5400,
+        "title": "Putting Session 2 Into Action &amp; Open Questions",
+        "beats": [
+            {
+                "s": 5310,
+                "e": 5400,
+                "cue": "Week-One Action Plan &amp; Floor Open for Q&amp;A",
+                "text": "Thank you for an awesome, practical Session 2! Put these six pillars into motion right away this week with three concrete habits: separate <strong>Green Zone</strong> cloud work cleanly from local <strong>Ollama</strong>, <strong><code>NID Speech-to-Text</code></strong>, and <strong><code>NID Agents (n8n)</code></strong>; architect one repeatable <code>XML</code> workflow using <strong>Claude</strong> Meta-Prompting paired with a Project or <code>MCP</code> tool; and verify every high-impact output with <strong>C2PA</strong>, <strong>SynthID</strong>, and the <strong>5-Step</strong> checklist. Now, which workflow, localized <code>NID</code> tool, prompt, or verification check would you like to explore in <strong>Q&amp;A</strong>?"
+            }
+        ]
+    }
+];
+
+        function fmt(sec) { return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`; }
+        let clockSec = 0, clockHandle = null;
+
+        function jumpClock(sec) { clockSec = sec; document.getElementById('clock-display').innerText = fmt(clockSec); highlightActiveBeat(); }
+        function toggleClock() {
+            const btn = document.getElementById('play-btn');
+            if (clockHandle) { clearInterval(clockHandle); clockHandle = null; btn.innerText = 'Resume'; }
+            else {
+                btn.innerText = 'Pause';
+                clockHandle = setInterval(() => { if (clockSec < 5400) clockSec++; document.getElementById('clock-display').innerText = fmt(clockSec); highlightActiveBeat(); }, 1000);
+            }
+        }
+        function resetClock() { clearInterval(clockHandle); clockHandle = null; clockSec = 0; document.getElementById('clock-display').innerText = '00:00'; document.getElementById('play-btn').innerText = 'Start Clock'; highlightActiveBeat(); }
+
+        function highlightActiveBeat() {
+            document.querySelectorAll('.slide-block').forEach(el => el.classList.toggle('active-slide', clockSec >= +el.dataset.start && clockSec < +el.dataset.end));
+            let activeEl = null;
+            document.querySelectorAll('.beat').forEach(el => {
+                const isNow = (clockSec >= +el.dataset.start && clockSec < +el.dataset.end) || (clockSec === 5400 && +el.dataset.end === 5400);
+                el.classList.toggle('now', isNow);
+                if (isNow) activeEl = el;
+            });
+            if (activeEl && document.getElementById('auto-scroll').checked) activeEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function renderScript() {
+            const q = (document.getElementById('search-input').value || '').toLowerCase();
+            document.getElementById('script-root').innerHTML = scriptSlides
+                .filter(sl => !q || sl.title.toLowerCase().includes(q) || sl.beats.some(b => b.text.toLowerCase().includes(q) || b.cue.toLowerCase().includes(q)))
+                .map(sl => `
+                    <div class="slide-block" data-start="${sl.start}" data-end="${sl.end}">
+                        <div class="slide-top">
+                            <h2>Slide ${sl.num} — ${sl.title}</h2>
+                            <span class="time-pill" onclick="jumpClock(${sl.start})">${fmt(sl.start)} – ${fmt(sl.end)} (${sl.end - sl.start}s)</span>
+                        </div>
+                        ${sl.beats.map(b => `
+                            <div class="beat" data-start="${b.s}" data-end="${b.e}">
+                                <div class="beat-head">
+                                    <span class="beat-time" onclick="jumpClock(${b.s})">⏱ ${fmt(b.s)} → ${fmt(b.e)} (${b.e - b.s}s)</span>
+                                    <span class="beat-cue">[${b.cue}]</span>
+                                </div>
+                                <div class="beat-text">${b.text}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `).join('');
+            highlightActiveBeat();
+        }
+        renderScript();
+    </script>
+</body>
+</html>

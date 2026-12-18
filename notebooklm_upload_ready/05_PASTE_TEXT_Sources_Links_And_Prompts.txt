@@ -1,0 +1,232 @@
+================================================================================
+NOTEBOOKLM WEB UPLOAD & COPY-PASTE MASTER PLAYBOOK
+Topic: How Artificial Intelligence (AI) Models Are Trained
+URL to open in your browser: https://notebooklm.google.com
+================================================================================
+
+Because NotebookLM runs on the web, it cannot read links pointing to your hard
+drive. Everything inside this "notebooklm_upload_ready" folder is formatted
+specifically to upload or copy-paste directly into NotebookLM in a browser.
+
+--------------------------------------------------------------------------------
+SECTION 1: EXACT 5-STEP WEB WORKFLOW IN NOTEBOOKLM
+--------------------------------------------------------------------------------
+
+STEP 1 — CREATE NOTEBOOK
+  1. Go to https://notebooklm.google.com and click "+ Create new notebook".
+  2. Rename the notebook: "How Artificial Intelligence Models Are Trained".
+
+STEP 2 — UPLOAD LOCAL FILES (+ Add sources -> Upload files)
+  Drag and drop these 4 files from this folder directly into the upload box:
+    [A] 01_How_Models_Are_Trained_Complete_Notes.txt
+          -> Best single plain-language guide (Weights, Tokens, Cross-Entropy Loss,
+             Gradient Descent, Backpropagation, AdamW, Sigmoid/ReLU/SwiGLU,
+             Stages 1-4 Pre-Training -> SFT -> RLHF -> RLVR/GRPO, and analogies).
+    [B] 02_Transformer_And_Attention_Core_Notes.txt
+          -> How "Attention Is All You Need" (2017) works (Query/Key/Value math,
+             Winograd proof, sqrt(d_k) scaling, Encoder vs. -Infinity Decoder).
+    [C] 03_Deep_Learning_Specs_And_Frontier_2026_Notes.txt
+          -> Optional deeper notes on RoPE, FlashAttention, GQA, MoE & Dec 2026
+             specs (GPT-6.3 Astra, DeepSeek-V4, Llama 4, India's Sarvam/BharatGen).
+    [D] 04_Training_Pictures_Visual_Pack.pdf
+          -> ALREADY CONTAINS ALL 17 PICTURES + CAPTIONS IN ONE SINGLE PDF!
+             NotebookLM's Optical Character Recognition (OCR) & vision parser read
+             every diagram inside this PDF natively with zero formatting errors.
+
+  (Alternative: If you prefer uploading raw image files instead of or alongside
+   the PDF, open the subfolder "pictures_to_upload_individually" and upload
+   pictures 01 through 17.)
+
+STEP 3 — ADD PUBLIC YOUTUBE LINKS (+ Add sources -> Link -> YouTube)
+  Paste the Tier 1 Core 4 links one by one (best focus for Video Overview!).
+  Add Tier 2 videos only if you want longer technical deep dives.
+
+STEP 4 — ADD PUBLIC WEBSITE & RESEARCH PAPER LINKS (+ Add sources -> Link -> Website)
+  Optionally paste any of the verified HTTPS links from Section 3 below so
+  NotebookLM pulls original primary research papers directly from the internet.
+
+STEP 5 — GENERATE THE VIDEO (Studio Panel -> Video Overview -> Customize pencil)
+  1. Choose Format: "Explainer" (deep 6-10 min walkthrough) OR "Brief" (2-min hook).
+  2. Choose Language: English.
+  3. Choose Visual Style: "Whiteboard" OR "Custom" (paste Prompt C below).
+  4. In "What should the AI hosts focus on?", paste Prompt A (for Explainer)
+     or Prompt B (for Brief) from Section 4 below.
+  5. Click Generate!
+
+--------------------------------------------------------------------------------
+SECTION 2: VERIFIED PUBLIC YOUTUBE VIDEO URLS (COPY-PASTE INTO NOTEBOOKLM)
+--------------------------------------------------------------------------------
+
+--- TIER 1: CORE 4 RECOMMENDED YOUTUBE VIDEOS (PASTE THESE FIRST) ---
+
+1. 3Blue1Brown — Large Language Models explained briefly
+   https://www.youtube.com/watch?v=LPZh9BOjkQs
+
+2. Andrej Karpathy — Deep Dive into LLMs like ChatGPT (Pre-Training, Base Model,
+   Supervised Fine-Tuning [SFT], Reinforcement Learning from Human Feedback [RLHF],
+   Reward Hacking, DeepSeek-R1 Reasoning & Jagged Intelligence)
+   https://www.youtube.com/watch?v=7xTGNNLPyMI
+
+3. 3Blue1Brown — Gradient descent, how neural networks learn (Deep Learning Ch. 2)
+   https://www.youtube.com/watch?v=IHZwWFHWa-w
+
+4. 3Blue1Brown — Transformers, the tech behind LLMs (Deep Learning Ch. 5)
+   https://www.youtube.com/watch?v=wjZofJX0v4M
+
+
+--- TIER 2: OPTIONAL 7 ADDITIONAL DEEPENING VIDEOS ---
+
+5. 3Blue1Brown — But what is a neural network? (Deep Learning Chapter 1)
+   https://www.youtube.com/watch?v=aircAruvnKk
+
+6. 3Blue1Brown — Backpropagation, intuitively (Deep Learning Chapter 3)
+   https://www.youtube.com/watch?v=Ilg3gGewQ5U
+
+7. 3Blue1Brown — Attention in transformers, step-by-step (Deep Learning Ch. 6)
+   https://www.youtube.com/watch?v=eMlx5fFNoYc
+
+8. 3Blue1Brown — How might LLMs store facts (Deep Learning Chapter 7)
+   https://www.youtube.com/watch?v=9-Jl0dxWQs8
+
+9. Andrej Karpathy — [1hr Talk] Intro to Large Language Models
+   https://www.youtube.com/watch?v=zjkBMFhNj_g
+
+10. Andrej Karpathy — Let's build GPT: from scratch, in code, spelled out.
+    https://www.youtube.com/watch?v=kCc8FmEb1nY
+
+11. Andrej Karpathy — How I use LLMs
+    https://www.youtube.com/watch?v=EWvNQjAaOHw
+
+(Full 3Blue1Brown Playlist URL for browser reference:
+ https://www.youtube.com/watch?v=LPZh9BOjkQs&list=PLZHQObOWTQDM4E-dwvbnQTiyKDO-y9T2t)
+
+--------------------------------------------------------------------------------
+SECTION 3: VERIFIED PUBLIC WEBSITE & PAPER URLS (PASTE INTO "WEBSITE" SOURCE)
+--------------------------------------------------------------------------------
+
+1. Attention Is All You Need (Original June 2017 Transformer Paper)
+   https://arxiv.org/abs/1706.03762
+
+2. DeepSeek-R1 Paper (Verifiable Reinforcement Learning & Group Relative Policy Optimization)
+   https://arxiv.org/abs/2501.12948
+
+3. FlashAttention Paper (Fast Exact Tiled Attention in Static Random-Access Memory)
+   https://arxiv.org/abs/2205.14135
+
+4. RoFormer Paper (Rotary Position Embedding / Clock-Hand Order Encoding)
+   https://arxiv.org/abs/2104.09864
+
+5. Grouped-Query Attention (GQA) Paper (Memory-Efficient Key-Value Sharing)
+   https://arxiv.org/abs/2305.13245
+
+6. Direct Preference Optimization (DPO) Paper (Critic-Free Alignment Math)
+   https://arxiv.org/abs/2305.18290
+
+7. Hugging Face FineWeb Dataset (15 Trillion Scrubbed Pre-Training Tokens)
+   https://huggingface.co/datasets/HuggingFaceFW/fineweb
+
+8. 3Blue1Brown Neural Networks Topic Portal
+   https://www.3blue1brown.com/topics/neural-networks
+
+9. OpenAI — Learning to Reason with Large Language Models
+   https://openai.com/index/learning-to-reason-with-llms/
+
+10. Anthropic — Claude's Constitution (Constitutional Artificial Intelligence)
+    https://www.anthropic.com/news/claudes-constitution
+
+--------------------------------------------------------------------------------
+SECTION 4: COPY-PASTE VIDEO PROMPTS FOR NOTEBOOKLM STUDIO
+--------------------------------------------------------------------------------
+
+=== PROMPT A: MAIN EXPLAINER VIDEO STEERING PROMPT (Format: Explainer) ===
+Create a deeply engaging, plain-language visual explainer titled "How Artificial
+Intelligence (AI) Models Are Actually Trained — From Random Dials to Thinking
+Machines." Speak directly to curious, non-specialist learners: explain every
+technical term and ALWAYS speak out the FULL FORM of every acronym on first
+mention before using any short name (such as Large Language Model, Byte-Pair
+Encoding, Adaptive Moment Estimation with Decoupled Weight Decay, Swish-Gated
+Linear Unit, Supervised Fine-Tuning, Reinforcement Learning from Human Feedback,
+Reinforcement Learning with Verifiable Rewards, Group Relative Policy
+Optimization, and Mixture-of-Experts).
+
+Walk through these 6 chapters in order using our uploaded visual diagrams and
+everyday analogies:
+1. The Giant Soundboard & Tokens: Open with why smart models fail counting "r"s
+in "strawberry" (Byte-Pair Encoding sub-word barcodes!). Explain Weights (175
+billion+ studio mixing dials never turned by hand), Bias (a grumpy judge starting
+at minus 2), Parameters, Context Window (desk space), Key-Value Cache (sticky
+index cards), and Logits.
+2. How Learning Works: Explain Cross-Entropy Loss (an "oops meter" scoring 0.11
+versus 9.21), Gradient Descent (walking blindfolded down a foggy mountain
+valley), Backpropagation (a head chef tracing salty soup backward down the kitchen
+line), Learning Rate, Batch Size, Epoch, and Adaptive Moment Estimation with
+Decoupled Weight Decay (AdamW — heavy bowling-ball momentum plus automatic
+transmission gears per dial).
+3. Activation Gates & Transformers: Explain why 100 linear layers collapse into
+one straight line without Activation Functions, tracing Sigmoid (0.25 vanishing
+slope) to Rectified Linear Unit (ReLU), Gaussian Error Linear Unit (GELU), and
+Swish-Gated Linear Unit (SwiGLU's clever 8/3 width trick), plus Softmax and
+Temperature inside a Root Mean Square Layer Normalization (RMSNorm) block.
+4. Stage 1 Pre-Training (The Base Model): Explain next-token fill-in-the-blank
+training across 15 trillion tokens (FineWeb) — highlighting Andrej Karpathy's
+vital lesson that a raw Base Model is an internet autocomplete simulator, NOT
+a helpful assistant (use the funny "What is the capital of Germany?" and "Can
+you help me wash my car?" completions!).
+5. Stages 2 & 3 Post-Training (SFT & Alignment): Show how Supervised Fine-Tuning
+adds User/Assistant turn-taking, Tool Use (Python execution & Retrieval-Augmented
+Generation open-book search), and honest "I don't know" refusals, followed by
+Reinforcement Learning from Human Feedback, Direct Preference Optimization, and
+Constitutional AI — featuring Karpathy's hilarious "the the the" pelican joke
+reward-hacking trap!
+6. Stage 4 Verifiable Reasoning & 2026 Engine Upgrades: Show how Stage 4
+Reinforcement Learning with Verifiable Rewards and critic-free Group Relative
+Policy Optimization sparked spontaneous "Aha moment" backtracking in DeepSeek
+Reasoning Model 1 (like AlphaGo playing Move 37 via self-play rather than
+copying humans) using hidden Chain-of-Thought Thinking Tokens — closing with
+Rotary Position Embedding clock hands, FlashAttention kitchen counters, Grouped-
+Query Attention study tables, and Mixture-of-Experts 64-specialist hospitals.
+
+=== PROMPT B: FAST 2-MINUTE OPENING TEASER PROMPT (Format: Brief) ===
+Create a punchy 2-minute overview answering one question: "How do 175 billion
+random math dials learn to talk, think, and yet still fail counting the letters
+in 'strawberry'?" Explain in crisp plain English with full acronym expansions:
+(1) Byte-Pair Encoding splits text into numeric puzzle blocks; (2) Pre-Training
+on trillions of tokens via Backpropagation and Adaptive Moment Estimation with
+Decoupled Weight Decay (AdamW) builds an internet autocomplete Base Model; (3)
+Supervised Fine-Tuning and Reinforcement Learning from Human Feedback align
+helpfulness and honesty (noting the "the the the" reward-hacking warning); and
+(4) Stage 4 Reinforcement Learning with Verifiable Rewards teaches models to pause
+and think step-by-step using Thinking Tokens.
+
+=== PROMPT C: OPTIONAL CUSTOM VISUAL STYLE PROMPT (Visual Style: Custom) ===
+Sleek deep-space educational infographic style: clean midnight-navy (#060E1F)
+backgrounds accented with glowing electric cyan (#00F2FE), violet (#C084FC),
+and emerald green (#34D399) flowcharts; crisp studio mixing soundboard dials,
+3D mountain valley contour lines, chef kitchen stations, and clean readable
+callout labels with zero visual clutter or watermarks.
+
+--------------------------------------------------------------------------------
+SECTION 5: LIST OF THE 17 PICTURES IN "pictures_to_upload_individually/"
+--------------------------------------------------------------------------------
+Note: All 17 images are already bundled inside 04_Training_Pictures_Visual_Pack.pdf!
+Only upload individual files from pictures_to_upload_individually/ if you want
+raw image files inside NotebookLM or for editing your exported MP4 afterward:
+
+  01_perceptron_1958.jpg                   (1958 Mark I Perceptron & Rosenblatt)
+  02_perceptron_hardware_blueprint.png     (1960 Mark I Hardware Schematic)
+  03_neural_network_layers.png             (Artificial Neural Network Topology)
+  04_gradient_descent_contours.png         (Gradient Descent Error Valley Steps)
+  05_momentum_and_adamw_intuition.png      (Momentum vs. Naive Zigzag Curves)
+  06_backpropagation_error_trace.png       (Backpropagation Backward Chain Trace)
+  07_sigmoid_activation_curve.png          (Sigmoid 0-to-1 Vanishing Slope)
+  08_relu_activation_curve.png             (Rectified Linear Unit Hockey Stick)
+  09_transformer_architecture_2017.png     (2017 Transformer Figure 1 Blueprint)
+  10_scaled_dot_product_attention.png      (Query, Key, Value Self-Attention)
+  11_multi_head_attention.png              (Multi-Head Attention Spotlights)
+  12_decoder_masked_causal_attention.png   (Decoder -Infinity Future Blindfold)
+  13_rlhf_alignment_pipeline.png           (Stage 3 Human Feedback RLHF Flow)
+  14_reinforcement_learning_loop.png       (Stage 4 Agent-Environment Reward Loop)
+  15_alphago_self_play_game4.jpg           (AlphaGo Self-Play Intuition Board)
+  16_nvidia_h100_gpus.png                  (NVIDIA Hopper H100 GPUs)
+  17_supercomputer_cluster_racks.jpg       (High-Density Supercomputer Racks)
+================================================================================

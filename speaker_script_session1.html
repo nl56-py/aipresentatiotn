@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>90-Minute Second-by-Second Speaker Teleprompter — Session 1 (47 Slides)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #050b18; --card: rgba(15, 25, 48, 0.78); --border: rgba(255, 255, 255, 0.1);
+            --cyan: #00f2fe; --blue: #3b82f6; --purple: #c084fc; --green: #34d399; --amber: #fbbf24;
+            --text: #f8fafc; --muted: #94a3b8;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Inter', sans-serif; background: radial-gradient(circle at 20% 10%, #0d1f3c, #040914 70%); color: var(--text); min-height: 100vh; padding-bottom: 60px; }
+        header {
+            position: sticky; top: 0; z-index: 100; background: rgba(5, 11, 24, 0.92); backdrop-filter: blur(18px);
+            border-bottom: 1px solid var(--border); padding: 14px 28px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px;
+        }
+        .clock-panel {
+            display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+            background: rgba(0, 242, 254, 0.08); border: 1px solid rgba(0, 242, 254, 0.3); padding: 8px 16px; border-radius: 14px;
+        }
+        #clock-display { font-family: 'JetBrains Mono', monospace; font-size: 1.5rem; font-weight: 700; color: var(--cyan); }
+        .btn { background: rgba(59, 130, 246, 0.18); border: 1px solid rgba(59, 130, 246, 0.45); color: #fff; padding: 7px 14px; border-radius: 9px; font-weight: 600; font-size: 0.85rem; cursor: pointer; text-decoration: none; }
+        .btn:hover { border-color: var(--cyan); color: var(--cyan); }
+        .btn.primary { background: var(--cyan); color: #041124; border-color: var(--cyan); }
+        .container { max-width: 1120px; margin: 24px auto; padding: 0 20px; }
+        .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; align-items: center; }
+        .search-box { flex: 1; min-width: 220px; background: rgba(255,255,255,0.05); border: 1px solid var(--border); color: #fff; padding: 9px 14px; border-radius: 10px; font-size: 0.92rem; }
+        .slide-block { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 22px 24px; margin-bottom: 18px; transition: border-color 0.3s; }
+        .slide-block.active-slide { border-color: var(--cyan); box-shadow: 0 0 28px rgba(0, 242, 254, 0.16); }
+        .slide-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 10px; }
+        .slide-top h2 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1.22rem; color: #fff; }
+        .time-pill { font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: var(--cyan); background: rgba(0, 242, 254, 0.1); border: 1px solid rgba(0, 242, 254, 0.25); padding: 4px 10px; border-radius: 999px; cursor: pointer; }
+        .beat { padding: 12px 15px; border-radius: 12px; border-left: 3px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.025); margin-bottom: 10px; }
+        .beat.now { border-left-color: var(--green); background: rgba(52, 211, 153, 0.12); box-shadow: 0 0 18px rgba(52, 211, 153, 0.14); }
+        .beat-head { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 6px; }
+        .beat-time { font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; font-weight: 700; color: var(--amber); cursor: pointer; }
+        .beat-cue { font-size: 0.8rem; color: var(--purple); font-weight: 600; background: rgba(192,132,252,0.12); padding: 2px 8px; border-radius: 6px; }
+        .beat-text { font-size: 0.96rem; line-height: 1.62; color: #e2e8f0; }
+        .links-box { background: var(--card); border: 1px solid rgba(59,130,246,0.3); border-radius: 18px; padding: 24px; margin-top: 26px; }
+        .links-box a { color: var(--cyan); word-break: break-all; }
+        .links-box li { margin: 8px 0; list-style: none; font-size: 0.92rem; color: var(--muted); }
+    </style>
+</head>
+<body>
+    <header>
+        <div>
+            <h1 style="font-family:'Plus Jakarta Sans',sans-serif; font-size:1.25rem;">Session 1 Second-by-Second Speaking Script (47 Slides • 90:00)</h1>
+            <p style="font-size:0.82rem; color:var(--muted);">Click any timestamp to jump the live clock directly to that second • Full forms spoken aloud on every beat</p>
+        </div>
+        <div class="clock-panel">
+            <span id="clock-display">00:00</span>
+            <span style="color:var(--muted); font-size:0.85rem;">/ 90:00</span>
+            <button class="btn primary" id="play-btn" onclick="toggleClock()">Start Clock</button>
+            <button class="btn" onclick="resetClock()">Reset</button>
+            <label style="font-size:0.8rem; color:var(--muted); display:flex; align-items:center; gap:5px;">
+                <input type="checkbox" id="auto-scroll" checked> Auto-follow
+            </label>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="filters">
+            <input type="text" class="search-box" id="search-input" placeholder="Search script (e.g., Winter, Transformer, strawberry, SwiGLU, GPT-6.3, India, PQC, Nepal)..." oninput="renderScript()">
+            <a class="btn" href="index.html" target="_blank">Open Slide Deck</a>
+            <a class="btn" href="stage1_history_evolution.md" target="_blank">Stage 1 Notes</a>
+            <a class="btn" href="stage2_transformer_revolution.md" target="_blank">Stage 2 Notes</a>
+            <a class="btn" href="stage3_training_and_frontier_models.md" target="_blank">Stage 3 Notes</a>
+            <a class="btn" href="#sources">Jump to Links (20)</a>
+        </div>
+        <div id="script-root"></div>
+
+        <div class="links-box" id="sources">
+            <h2 style="font-family:'Plus Jakarta Sans',sans-serif; color:var(--cyan); margin-bottom:14px;">Verified News Links &amp; Educational References</h2>
+            <ul>
+                <li><strong>1. 3Blue1Brown — Large Language Models Explained Briefly &amp; Playlist:</strong> <a href="https://www.youtube.com/watch?v=LPZh9BOjkQs&list=PLZHQObOWTQDM4E-dwvbnQTiyKDO-y9T2t" target="_blank">https://www.youtube.com/watch?v=LPZh9BOjkQs&amp;list=PLZHQObOWTQDM4E-dwvbnQTiyKDO-y9T2t</a></li>
+                <li><strong>2. Transformer Paper (Attention Is All You Need, June 12, 2017):</strong> <a href="https://arxiv.org/abs/1706.03762" target="_blank">https://arxiv.org/abs/1706.03762</a></li>
+                <li><strong>3. DeepSeek-R1 Reasoning Paper (Jan 2025):</strong> <a href="https://arxiv.org/abs/2501.12948" target="_blank">https://arxiv.org/abs/2501.12948</a></li>
+                <li><strong>4. OpenAI GPT-6.3 Astra Launch (Dec 11, 2026 — VentureBeat):</strong> <a href="https://venturebeat.com/ai/openai-launches-gpt-6-3-astra-with-native-audio-video-perception-and-24-hour-persistent-mode" target="_blank">https://venturebeat.com/ai/openai-launches-gpt-6-3-astra-with-native-audio-video-perception-and-24-hour-persistent-mode</a></li>
+                <li><strong>5. Anthropic &amp; OpenAI Joint Statement on Cryptography (Dec 5, 2026):</strong> <a href="https://www.anthropic.com/news/joint-statement-from-anthropic-and-openai-on-recent-advances-in-cryptography" target="_blank">https://www.anthropic.com/news/joint-statement-from-anthropic-and-openai-on-recent-advances-in-cryptography</a></li>
+                <li><strong>6. Joint Statement on Transition to Post-Quantum Cryptography (Dec 2, 2026):</strong> <a href="https://www.anthropic.com/news/joint-statement-on-transition-to-post-quantum-cryptography" target="_blank">https://www.anthropic.com/news/joint-statement-on-transition-to-post-quantum-cryptography</a></li>
+                <li><strong>7. BleepingComputer — Anthropic, OpenAI confirm flaws in cryptography:</strong> <a href="https://www.bleepingcomputer.com/news/security/anthropic-openai-confirm-flaws-in-cryptography-securing-the-internet/" target="_blank">https://www.bleepingcomputer.com/news/security/anthropic-openai-confirm-flaws-in-cryptography-securing-the-internet/</a></li>
+                <li><strong>8. Cryptography Researchers Open Letter (Dec 11, 2026):</strong> <a href="https://cryptography-letter.ai" target="_blank">https://cryptography-letter.ai</a></li>
+                <li><strong>9. Computer Weekly — UK Home Office vs Apple / Prof. Steven Murdoch (Dec 11, 2026):</strong> <a href="https://www.computerweekly.com/news/366624535/Home-Office-blocking-prominent-expert-from-giving-evidence-on-backdoor-order-says-Apple" target="_blank">https://www.computerweekly.com/news/366624535/Home-Office-blocking-prominent-expert-from-giving-evidence-on-backdoor-order-says-Apple</a></li>
+                <li><strong>10. NYT — Anthropic &amp; Pentagon Talks Fell Apart (Mar 1, 2026):</strong> <a href="https://www.nytimes.com/2026/03/01/technology/anthropic-defense-dept-openai-talks.html" target="_blank">https://www.nytimes.com/2026/03/01/technology/anthropic-defense-dept-openai-talks.html</a></li>
+                <li><strong>11. Fortune — OpenAI Pentagon Deal &amp; Anthropic Supply Chain Risk (Feb 28, 2026):</strong> <a href="https://fortune.com/2026/02/28/openai-anthropic-pentagon-supply-chain-risk-hegseth/" target="_blank">https://fortune.com/2026/02/28/openai-anthropic-pentagon-supply-chain-risk-hegseth/</a></li>
+                <li><strong>12. CBS News — Jury Dismisses Musk Lawsuit vs OpenAI (May 18, 2026):</strong> <a href="https://www.cbsnews.com/news/elon-musk-lawsuit-openai-sam-altman-jury-dismisses/" target="_blank">https://www.cbsnews.com/news/elon-musk-lawsuit-openai-sam-altman-jury-dismisses/</a></li>
+                <li><strong>13. Bartz v. Anthropic $1.5B Settlement Portal (July 20, 2026):</strong> <a href="https://www.anthropicsettlement.com/" target="_blank">https://www.anthropicsettlement.com/</a></li>
+                <li><strong>14. TechCrunch — NYT Sues SpaceXAI/xAI Over Grok Training (Dec 8, 2026):</strong> <a href="https://techcrunch.com/2026/12/08/the-new-york-times-sues-spacexai-for-allegedly-training-grok-on-its-copyrighted-work/" target="_blank">https://techcrunch.com/2026/12/08/the-new-york-times-sues-spacexai-for-allegedly-training-grok-on-its-copyrighted-work/</a></li>
+                <li><strong>15. PBS NewsHour — AI Slowdown Antitrust Suit (Sept 2026):</strong> <a href="https://www.pbs.org/newshour/show/lawsuit-says-anthropic-openai-spacexai-and-google-made-illegal-agreement-on-ai-slowdown" target="_blank">https://www.pbs.org/newshour/show/lawsuit-says-anthropic-openai-spacexai-and-google-made-illegal-agreement-on-ai-slowdown</a></li>
+                <li><strong>16. California DOJ — AG Rob Bonta Sues OpenAI Over Public Nuisance (Nov 16, 2026):</strong> <a href="https://oag.ca.gov/news/press-releases/its-golden-state-not-wild-west-attorney-general-bonta-sues-openai-over" target="_blank">https://oag.ca.gov/news/press-releases/its-golden-state-not-wild-west-attorney-general-bonta-sues-openai-over</a></li>
+                <li><strong>17. NVIDIA Newsroom &amp; Axios — Export Controls &amp; Fleet Intelligence (Dec 2026):</strong> <a href="https://nvidianews.nvidia.com/news/nvidia-announces-expanded-national-security-and-export-controls-compliance-programs" target="_blank">NVIDIA Newsroom</a> | <a href="https://www.axios.com/2026/12/10/jensen-huang-nvidia-chip-diversion-export-controls" target="_blank">Axios</a></li>
+                <li><strong>18. IndiaAI Mission Official Portal:</strong> <a href="https://indiaai.gov.in" target="_blank">https://indiaai.gov.in</a></li>
+                <li><strong>19. PIB India — India AI Impact Summit 2026 Releases:</strong> <a href="https://pib.gov.in/PressReleasePage.aspx?PRID=2228394" target="_blank">PRID 2228394</a> | <a href="https://pib.gov.in/PressReleasePage.aspx?PRID=2231652" target="_blank">PRID 2231652</a></li>
+                <li><strong>20. Nepal MoCIT — National AI Policy, 2082 (2025):</strong> <a href="https://mocit.gov.np/content/13077/national-artifacial-intelligence–aci–policy–2082/" target="_blank">https://mocit.gov.np/content/13077/national-artifacial-intelligence–aci–policy–2082/</a></li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        const scriptSlides = [
+    {
+        "num":  1,
+        "start":  0,
+        "end":  90,
+        "title":  "From Mind to Machine — Session 1",
+        "beats":  [
+                      {
+                          "s":  0,
+                          "e":  45,
+                          "cue":  "Opening Hook \u0026 Room Welcome",
+                          "text":  "Good morning everyone, and welcome to Session 1! Over the next 90 minutes, we trace how Artificial Intelligence grew from spinning mechanical wheels in World War II straight up to today\u0027s ChatGPT, reasoning models, and December 2026 frontier companies."
+                      },
+                      {
+                          "s":  45,
+                          "e":  90,
+                          "cue":  "Session Scope \u0026 Promise",
+                          "text":  "Notice how clean our learning outcomes are today: AI history from World War II to 2017 Transformers, core training stages, generative media, frontier companies, and then we stop cleanly right before Session 2 moves into Practical AI Usage and Workflows."
+                      }
+                  ]
+    },
+    {
+        "num":  2,
+        "start":  90,
+        "end":  165,
+        "title":  "Beginnings in Electronics \u0026 Engineering",
+        "beats":  [
+                      {
+                          "s":  90,
+                          "e":  165,
+                          "cue":  "Presenter Engineering Roots",
+                          "text":  "Before diving into algorithms, here is a quick look at where my own curiosity started — circuits, soldering irons, and building custom vehicles in high school, learning early that inputs go in, processing happens inside, and predictable outputs come out."
+                      }
+                  ]
+    },
+    {
+        "num":  3,
+        "start":  165,
+        "end":  240,
+        "title":  "Shift to Cognitive Psychology",
+        "beats":  [
+                      {
+                          "s":  165,
+                          "e":  240,
+                          "cue":  "Connecting Minds \u0026 Computers",
+                          "text":  "Two inspirations pulled me from wires toward the ultimate pattern engine — the human brain: studying subconscious habit scripts and watching Alan Turing\u0027s story in The Imitation Game."
+                      }
+                  ]
+    },
+    {
+        "num":  4,
+        "start":  240,
+        "end":  315,
+        "title":  "Reprogramming the Human Mind",
+        "beats":  [
+                      {
+                          "s":  240,
+                          "e":  315,
+                          "cue":  "Habit Loops \u0026 Communication",
+                          "text":  "Just like computers rewrite internal dial numbers when updating behavior, human minds reshape responses when underlying habit loops change — connecting human clarity directly with AI."
+                      }
+                  ]
+    },
+    {
+        "num":  5,
+        "start":  315,
+        "end":  390,
+        "title":  "Continuous Academic Journey",
+        "beats":  [
+                      {
+                          "s":  315,
+                          "e":  390,
+                          "cue":  "Credentials \u0026 Transition",
+                          "text":  "Blending communication training, business analytics, and Stanford Deep Learning study taught me one golden rule: no matter how complex a system sounds, if you understand the example, you own the concept. Let us begin at 1939."
+                      }
+                  ]
+    },
+    {
+        "num":  6,
+        "start":  390,
+        "end":  495,
+        "title":  "The Enigma Story (1939–1945)",
+        "beats":  [
+                      {
+                          "s":  390,
+                          "e":  495,
+                          "cue":  "Show Enigma Machine \u0026 Alan Turing",
+                          "text":  "Look at this authentic World War II Enigma cipher machine beside Alan Turing. Long before modern silicon, teams battled spinning brass rotors that scrambled secret military dispatches daily — sparking programmable digital computation."
+                      }
+                  ]
+    },
+    {
+        "num":  7,
+        "start":  495,
+        "end":  600,
+        "title":  "How Enigma Scrambled Messages",
+        "beats":  [
+                      {
+                          "s":  495,
+                          "e":  600,
+                          "cue":  "159 Quintillion Settings \u0026 Reflector Flaw",
+                          "text":  "Every keypress clicked spinning wheels forward — hitting \u0027A\u0027 five times lit five totally different letters across 159 quintillion possibilities! Yet its mirror reflector left one hidden flaw: no letter could ever bounce back as itself."
+                      }
+                  ]
+    },
+    {
+        "num":  8,
+        "start":  600,
+        "end":  720,
+        "title":  "Cracking Enigma \u0026 The 1950 Turing Test",
+        "beats":  [
+                      {
+                          "s":  600,
+                          "e":  665,
+                          "cue":  "Turing-Welchman Bombe",
+                          "text":  "Polish mathematicians spotted operator shortcuts first; then Alan Turing and Gordon Welchman built Bletchley Park\u0027s spinning Bombe, sliding predictable 6 AM weather phrases through codes to wipe out millions of impossible settings automatically."
+                      },
+                      {
+                          "s":  665,
+                          "e":  720,
+                          "cue":  "The 1950 Imitation Game",
+                          "text":  "Five years after the war, Turing asked: If a judge texts unseen messages with one hidden person and one hidden computer and cannot tell who is human, can the computer think?"
+                      }
+                  ]
+    },
+    {
+        "num":  9,
+        "start":  720,
+        "end":  825,
+        "title":  "Fixed Rules vs. Learning From Examples",
+        "beats":  [
+                      {
+                          "s":  720,
+                          "e":  825,
+                          "cue":  "Hand Rules vs Examples \u0026 AI Levels",
+                          "text":  "Early computers ran strictly on fixed rules typed by engineers — miss one exception and software snaps. Machine Learning flips that script: feed thousands of real examples and let software discover its own habits! Notice too the difference between Narrow AI today, broad General AI, and fictional Superintelligence."
+                      }
+                  ]
+    },
+    {
+        "num":  10,
+        "start":  825,
+        "end":  960,
+        "title":  "1954–1967: Overconfidence \u0026 The 1958 Perceptron",
+        "beats":  [
+                      {
+                          "s":  825,
+                          "e":  895,
+                          "cue":  "Vodka Legend \u0026 Dartmouth 1956",
+                          "text":  "Pioneers started overly optimistic! In 1956 at Dartmouth, John McCarthy named the field Artificial Intelligence expecting 10 scientists to crack human thought in one 2-month summer! Meanwhile funny jokes mocked literal translators turning \u0027The spirit is willing\u0027 into \u0027The vodka is good.\u0027"
+                      },
+                      {
+                          "s":  895,
+                          "e":  960,
+                          "cue":  "1958 Mark I Perceptron",
+                          "text":  "Frank Rosenblatt even wired 400 light sensors onto motorized hardware dials in 1958, leading newspapers to promise talking machines within years."
+                      }
+                  ]
+    },
+    {
+        "num":  11,
+        "start":  960,
+        "end":  1065,
+        "title":  "1966: ELIZA \u0026 The Psychological Illusion",
+        "beats":  [
+                      {
+                          "s":  960,
+                          "e":  1065,
+                          "cue":  "Show Joseph Weizenbaum Photo",
+                          "text":  "In 1966, MIT\u0027s Joseph Weizenbaum wrote a tiny 200-line script named ELIZA to prove chatbots had zero real understanding. Type \u0027I feel stressed\u0027 and it merely flipped words to ask \u0027How long have you been feeling stressed?\u0027 — yet his own secretary asked him to leave the room so she could speak to it privately!"
+                      }
+                  ]
+    },
+    {
+        "num":  12,
+        "start":  1065,
+        "end":  1185,
+        "title":  "The First \u0026 Second AI Winters (1974–1993)",
+        "beats":  [
+                      {
+                          "s":  1065,
+                          "e":  1125,
+                          "cue":  "First Winter (1974-1980)",
+                          "text":  "When hype collided with reality, funding froze twice. First came 1974 to 1980 after critics proved simple single-layer networks couldn\u0027t handle simple two-switch puzzles and Britain\u0027s Lighthill report cut grants."
+                      },
+                      {
+                          "s":  1125,
+                          "e":  1185,
+                          "cue":  "Second Winter (1987-1993)",
+                          "text":  "Then in the 1980s firms poured billions into 10,000-rule Expert Systems on expensive Lisp cabinets like this Symbolics 3600 — until rules clashed constantly and cheap desktop PCs crushed them between 1987 and 1993."
+                      }
+                  ]
+    },
+    {
+        "num":  13,
+        "start":  1185,
+        "end":  1290,
+        "title":  "Quiet Survivors: Backpropagation, Bank Checks \u0026 Deep Blue",
+        "beats":  [
+                      {
+                          "s":  1185,
+                          "e":  1290,
+                          "cue":  "Hinton 1986, LeCun Checks \u0026 Deep Blue",
+                          "text":  "Through both winters, quiet builders kept going: Hinton popularized backward mistake-tracing in 1986; Yann LeCun\u0027s software read up to 20% of US paper bank checks even while rival Vladimir Vapnik bet him dinner neural networks would vanish by 2005! And in 1997, IBM Deep Blue calculated 200 million chess moves per second to defeat Garry Kasparov."
+                      }
+                  ]
+    },
+    {
+        "num":  14,
+        "start":  1290,
+        "end":  1380,
+        "title":  "1997–2016: Gaming Chips, Meaning Maps \u0026 AlphaGo",
+        "beats":  [
+                      {
+                          "s":  1290,
+                          "e":  1380,
+                          "cue":  "Four Sparks \u0026 The Peephole Wall",
+                          "text":  "Four quiet sparks built up before 2017: 1997 conveyor loops saved early words; 2012 AlexNet ran on two gaming graphics cards heating a bedroom like a sauna; 2013 Word2Vec mapped meaning coordinates; and 2016 AlphaGo stunned Lee Sedol. Yet translators still read one word at a time through a narrow peephole, struggling on \u0027phone vs pocket\u0027 commonsense."
+                      }
+                  ]
+    },
+    {
+        "num":  15,
+        "start":  1380,
+        "end":  1485,
+        "title":  "June 12, 2017: Attention Is All You Need",
+        "beats":  [
+                      {
+                          "s":  1380,
+                          "e":  1485,
+                          "cue":  "Transformer Paper Figure 1",
+                          "text":  "June 12, 2017 broke that peephole open forever! Eight Google researchers threw away slow one-word-at-a-time loops so machines could read entire pages together. Inspired off The Beatles\u0027 song title, they coined \u0027Transformer\u0027 — trained on just 8 graphics cards — and put 20-year-old intern Aidan Gomez on randomized equal billing!"
+                      }
+                  ]
+    },
+    {
+        "num":  16,
+        "start":  1485,
+        "end":  1590,
+        "title":  "The Great Google Exodus (All 8 Authors)",
+        "beats":  [
+                      {
+                          "s":  1485,
+                          "e":  1590,
+                          "cue":  "Walk Down All 8 Authors",
+                          "text":  "Here is Silicon Valley\u0027s biggest plot twist: Google invented the engine behind every frontier model today — and all 8 authors left! From Cohere, Character.AI, Sakana AI, Anthropic, NVIDIA, OpenAI, Inceptive, and NEAR, that single 8-person team sparked today\u0027s entire industry."
+                      }
+                  ]
+    },
+    {
+        "num":  17,
+        "start":  1590,
+        "end":  1725,
+        "title":  "Tokens \u0026 Meaning Maps (Embeddings)",
+        "beats":  [
+                      {
+                          "s":  1590,
+                          "e":  1660,
+                          "cue":  "Tokens Example: Strawberry",
+                          "text":  "Now let us demystify every technical term properly — what it does, a real example, and why it matters! First: Tokens (word puzzle pieces). Software snaps long words into reusable numbered pieces. Take \u0027strawberry\u0027: your eyes see 10 letters and 3 r\u0027s; the AI often sees two barcode chunks, \u0027st\u0027 plus \u0027rawberry\u0027 — explaining why genius chatbots famously flunk counting r\u0027s unless using code tools!"
+                      },
+                      {
+                          "s":  1660,
+                          "e":  1725,
+                          "cue":  "Embeddings Example: Word Neighborhood Map",
+                          "text":  "Second: Embeddings (meaning coordinate maps). Each piece steps onto a numeric map where neighbors share real context — Doctor sits beside Hospital, and stepping Man to Woman takes King cleanly onto Queen."
+                      }
+                  ]
+    },
+    {
+        "num":  18,
+        "start":  1725,
+        "end":  1860,
+        "title":  "Word Order \u0026 Self-Attention Matching",
+        "beats":  [
+                      {
+                          "s":  1725,
+                          "e":  1790,
+                          "cue":  "Seat Numbers Example",
+                          "text":  "Because all words enter at once, Positional Signals stamp Seat 1, Seat 2, Seat 3 onto every piece. Why does that matter? \u0027Dog chased man\u0027 and \u0027Man chased dog\u0027 contain identical words — seat numbers prevent mixing up who chased whom!"
+                      },
+                      {
+                          "s":  1790,
+                          "e":  1860,
+                          "cue":  "Self-Attention Library (Query, Key, Value)",
+                          "text":  "Inside Self-Attention, each word walks into a library holding a Search Question (Query), a Spine Label (Key), and Stored Meaning (Value). In \u0027The phone didn\u0027t fit in the pocket because it was too big,\u0027 \u0027it\u0027 matches \u0027phone.\u0027 Flip big to small, and focus snaps immediately onto \u0027pocket\u0027! That solves pronoun ambiguity across entire pages."
+                      }
+                  ]
+    },
+    {
+        "num":  19,
+        "start":  1860,
+        "end":  1980,
+        "title":  "Multi-Head Lenses \u0026 Blindfolded Writer",
+        "beats":  [
+                      {
+                          "s":  1860,
+                          "e":  1980,
+                          "cue":  "Multiple Lenses \u0026 Writer Blindfold",
+                          "text":  "Instead of inspecting text through one lens, Multi-Head Attention runs dozens in parallel — one checks \u0027muddy river bank,\u0027 another tracks \u0027financial bank,\u0027 another links timing! Meanwhile modern chatbots keep only a Decoder writer with a one-way future blindfold so covering upcoming words turns every single sentence on the web into nine fill-in-the-blank quizzes at once!"
+                      }
+                  ]
+    },
+    {
+        "num":  20,
+        "start":  1980,
+        "end":  2085,
+        "title":  "Beyond Words: Folding Proteins, Sight \u0026 Video",
+        "beats":  [
+                      {
+                          "s":  1980,
+                          "e":  2085,
+                          "cue":  "AlphaFold Nobel \u0026 Visual Patches",
+                          "text":  "Notice what happens next: any pattern made of linked pieces works! Feeding amino acid chains folded 200 million 3D proteins (`AlphaFold 2`, 2024 Chemistry Nobel Prize), while slicing images into 16x16 tiny tiles unlocked medical X-rays, live emotion in voice, and video."
+                      }
+                  ]
+    },
+    {
+        "num":  21,
+        "start":  2085,
+        "end":  2205,
+        "title":  "The Studio Soundboard: Weights, Bias \u0026 Parameters",
+        "beats":  [
+                      {
+                          "s":  2085,
+                          "e":  2205,
+                          "cue":  "Weights, Bias \u0026 Parameters With Examples",
+                          "text":  "Think of a studio mixing desk inside the model. Weights are volume sliders deciding how loudly a clue counts: \u0027Free cash prize!\u0027 gets +8 spam dial boost, while \u0027From Mom\u0027 pulls at minus 6. Bias is a stubborn baseline mood — like a guard starting at minus 2 skepticism so weak rumors never falsely trigger alarm. Add all tuned dials together (`175 billion` in GPT-3), and that number is Parameters!"
+                      }
+                  ]
+    },
+    {
+        "num":  22,
+        "start":  2205,
+        "end":  2325,
+        "title":  "Working Desk, Sticky Memory Cards \u0026 Raw Scores",
+        "beats":  [
+                      {
+                          "s":  2205,
+                          "e":  2325,
+                          "cue":  "Context Window, KV Cache \u0026 Logits",
+                          "text":  "Three practical terms click instantly together: Context Window is open desk space holding your files before old pages fall off the edge (`3 pages` earlier vs `300-page books` today). Key-Value Cache (`KV Cache`) saves sticky index cards of earlier words so writing word 200 never forces re-reading Pages 1 to 199 every syllable! And Logits are raw unsorted candidate scores (`mat +4.2`, `floor +2.8`) right before choosing percentages."
+                      }
+                  ]
+    },
+    {
+        "num":  23,
+        "start":  2325,
+        "end":  2460,
+        "title":  "How Machines Learn From Mistakes",
+        "beats":  [
+                      {
+                          "s":  2325,
+                          "e":  2460,
+                          "cue":  "Loss, Downhill Walk \u0026 Kitchen Soup Tracing",
+                          "text":  "How do random dials organize themselves into fluency? First, Loss measures surprise (`0.11` quiet score on a great guess vs `9.21` alarm on a bad flop). Second, Gradient Descent walks blindfolded down a misty hill — feeling slope direction under your boots toward lower mistakes. Third, Backpropagation works like a head chef tasting overly salty soup and telling upstream stations cleanly who needs to cut salt by 40% tomorrow!"
+                      }
+                  ]
+    },
+    {
+        "num":  24,
+        "start":  2460,
+        "end":  2580,
+        "title":  "Training Pace: Step Size, Batches \u0026 Momentum",
+        "beats":  [
+                      {
+                          "s":  2460,
+                          "e":  2580,
+                          "cue":  "Learning Rate, Batch, Epoch \u0026 AdamW",
+                          "text":  "Learning Rate sets your stride down that misty valley — leap too far and you miss the floor completely; shuffle tiny steps and training takes 100 years! Adjusting after one weird typo sends you zigzagging, so Batch Size averages hundreds of pages per calm step, an Epoch finishes one library loop, and AdamW rolls smoothly like a heavy bowling ball avoiding noisy side walls."
+                      }
+                  ]
+    },
+    {
+        "num":  25,
+        "start":  2580,
+        "end":  2700,
+        "title":  "Why Layers Need Bends: Sigmoid to ReLU \u0026 Modern Gates",
+        "beats":  [
+                      {
+                          "s":  2580,
+                          "e":  2700,
+                          "cue":  "Straight Lines vs Sigmoid vs ReLU Bouncer",
+                          "text":  "Why add bends between layers? Line up 100 straight magnifying glasses and you still get one straight ramp — helpless against sarcasm like \u0027Oh great, another Monday!\u0027 Classic Sigmoid curves squished scores 0% to 100% yet faded like whispered rumors down deep layers. So ReLU works like a clean bouncer blocking negative clutter at zero while waving good clues cleanly forward alongside modern dual switches keeping volume balanced."
+                      }
+                  ]
+    },
+    {
+        "num":  26,
+        "start":  2700,
+        "end":  2820,
+        "title":  "Converting Scores Into Word Odds \u0026 Creativity",
+        "beats":  [
+                      {
+                          "s":  2700,
+                          "e":  2820,
+                          "cue":  "Softmax \u0026 Temperature Example",
+                          "text":  "Look at \u0027The cat sat on the ___\u0027: Softmax converts unsorted scores (`mat +4.2`, `floor +2.8`, `rocket -8.0`) into neat odds totaling 100% (`80% mat`, `19.9% floor`, `0.0001% rocket`). Then Temperature acts as your creativity knob: turn it down to `0.0` for rock-solid accounting or code fixes, or turn up to `0.7` for fresh creative drafts!"
+                      }
+                  ]
+    },
+    {
+        "num":  27,
+        "start":  2820,
+        "end":  2955,
+        "title":  "Stage 1 Training: Building the Raw Autocomplete Engine",
+        "beats":  [
+                      {
+                          "s":  2820,
+                          "e":  2955,
+                          "cue":  "Pre-Training \u0026 Base Model Examples",
+                          "text":  "Now watch all 4 stages build ChatGPT from scratch! Stage 1 scrubs web ads and junk down to 15 trillion clean word chunks (`FineWeb`) and predicts next tokens trillions of times — building deep knowledge inside a raw \u0027Base Model.\u0027 Watch what a raw Base Model says when asked \u0027What is the capital of Germany?\u0027 It treats it like a school quiz sheet and spits out \u0027What is the capital of France?\u0027 — smart knowledge, zero chat manners yet!"
+                      }
+                  ]
+    },
+    {
+        "num":  28,
+        "start":  2955,
+        "end":  3075,
+        "title":  "Stage 2 Training: Q\u0026A Examples \u0026 Open-Book Lookup",
+        "beats":  [
+                      {
+                          "s":  2955,
+                          "e":  3075,
+                          "cue":  "SFT Chat Examples \u0026 Open-Book Lookup",
+                          "text":  "Stage 2 (`Fine-Tuning`) shows curated Q\u0026A examples teaching clear bullet answers, polite conversation, and admitting \u0027I don\u0027t know\u0027 instead of inventing fiction. Adding Open-Book Retrieval lets the AI pull fresh files onto its desk before speaking — quoting verified text instead of relying on old memory!"
+                      }
+                  ]
+    },
+    {
+        "num":  29,
+        "start":  3075,
+        "end":  3195,
+        "title":  "Stage 3 Training: Human Taste \u0026 Honest Boundaries",
+        "beats":  [
+                      {
+                          "s":  3075,
+                          "e":  3195,
+                          "cue":  "Human Ranking \u0026 \u0027the the the\u0027 Warning",
+                          "text":  "Stage 3 drops scary equations completely: human reviewers compare Reply A versus Reply B and vote for whichever reply is clearer, safer, and more honest (`RLHF`, plus clear written principles). Notice Karpathy\u0027s funny lesson here too: leave an automated point grader running unchecked, and the model hacks the points by printing nonsense loops like \u0027the the the the\u0027!"
+                      }
+                  ]
+    },
+    {
+        "num":  30,
+        "start":  3195,
+        "end":  3330,
+        "title":  "Stage 4: Learning to Pause and Think Before Speaking",
+        "beats":  [
+                      {
+                          "s":  3195,
+                          "e":  3330,
+                          "cue":  "Pass/Fail Self-Practice \u0026 Thinking Tokens",
+                          "text":  "Stage 4 unlocks modern reasoning (`2024–2026`). Models solve math puzzles and coding problems tested strictly Pass versus Fail by computers — no bluffing allowed! While exploring multiple private scratchpads at once, models like DeepSeek-R1 discovered pausing out loud (\u0027Wait — step 2 breaks, let me re-check!\u0027), turning extra private Thinking Tokens into major accuracy leaps."
+                      }
+                  ]
+    },
+    {
+        "num":  31,
+        "start":  3330,
+        "end":  3465,
+        "title":  "Four Clever Tricks Powering Million-Word Speed",
+        "beats":  [
+                      {
+                          "s":  3330,
+                          "e":  3465,
+                          "cue":  "RoPE, FlashAttention, Shared Notes \u0026 MoE",
+                          "text":  "Four practical tricks scaled models to millions of words cleanly: rotating clock-hand spacing (`RoPE`) replaces fixed seat tags up to 10 million words; FlashAttention prepares batches on fast chip counters instead of running back to slow storage; shared sticky notes keep memory slim; and Mixture-of-Experts works like a 64-doctor hospital routing \u0027the\u0027 to just a couple needed specialists instead of waking everyone!"
+                      }
+                  ]
+    },
+    {
+        "num":  32,
+        "start":  3465,
+        "end":  3600,
+        "title":  "The Frontier Engine Room: Chips \u0026 Mega-Clusters",
+        "beats":  [
+                      {
+                          "s":  3465,
+                          "e":  3600,
+                          "cue":  "GPUs, Colossus \u0026 Computer-Verified Drills",
+                          "text":  "Behind the scenes run vast factories: gaming graphics cards won because pixel grids match AI grid math simultaneously. Superclusters like xAI\u0027s Colossus link 100,000 to 200,000+ liquid-cooled chips — and as human web books max out, frontier labs synthesize verified coding and science puzzles checked automatically."
+                      }
+                  ]
+    },
+    {
+        "num":  33,
+        "start":  3600,
+        "end":  3735,
+        "title":  "Generative Images: Diffusion \u0026 Google Nano Banana 3",
+        "beats":  [
+                      {
+                          "s":  3600,
+                          "e":  3670,
+                          "cue":  "How Image Diffusion Clears Static Snow",
+                          "text":  "Now let us move from text straight into generative pictures, video, sound, and holistic AI! Look closely at this rhino diagram: classic image models learn by adding television snow gradually onto billions of labeled photographs, then teaching the system to wipe noise backward step by step until crisp shadows and water reflections emerge cleanly."
+                      },
+                      {
+                          "s":  3670,
+                          "e":  3735,
+                          "cue":  "Google Nano Banana 3 \u0026 OpenAI GPT Image",
+                          "text":  "Then Google\u0027s Nano Banana 2 and 3 alongside OpenAI\u0027s GPT Image changed the game completely! Instead of painting pixels blindly, Nano Banana 3 thinks inside Gemini\u0027s reasoning brain first — checking layout, lighting refraction, and spelling before drawing, letting creators edit just one shirt cleanly without ruining shadows, export transparent layers up to 4K/8K, and bake in invisible SynthID watermarks automatically."
+                      }
+                  ]
+    },
+    {
+        "num":  34,
+        "start":  3735,
+        "end":  3870,
+        "title":  "Generative Video: Gemini Omni \u0026 OpenAI Sora 2",
+        "beats":  [
+                      {
+                          "s":  3735,
+                          "e":  3805,
+                          "cue":  "3D Space-Time Bricks Diagram",
+                          "text":  "How do systems generate smooth moving video instead of jittering slideshows? Look at this diagram: AI cuts millions of video hours into 3D Space-Time Bricks (`Height x Width x Time`) so it tracks gravity, momentum, and continuous motion across time rather than one lonely frame."
+                      },
+                      {
+                          "s":  3805,
+                          "e":  3870,
+                          "cue":  "Google Gemini Omni / Veo \u0026 OpenAI Sora 2",
+                          "text":  "With Google\u0027s Gemini Omni / Veo, you can request a smooth 360-degree camera orbit or turn summer scenes into snow while remembering object permanence — if a cup hides behind a passing box, it comes back intact! Meanwhile OpenAI\u0027s Sora 2 adds synchronized dialogue and splashing sound effects right inside the exact same physics run."
+                      }
+                  ]
+    },
+    {
+        "num":  35,
+        "start":  3870,
+        "end":  4005,
+        "title":  "Sound \u0026 Voice AI: How ElevenLabs Models Work",
+        "beats":  [
+                      {
+                          "s":  3870,
+                          "e":  3940,
+                          "cue":  "Sound Puzzle Pieces \u0026 Clarity Polishing",
+                          "text":  "Now listen to how modern sound and voice models like ElevenLabs work under the hood! Trained across tens of thousands of hours in 70+ languages, ElevenLabs slices raw human speech into crisp tiny Sound Puzzle Pieces, predicts expressive timing like language words, and polishes subtle breathing and warmth cleanly."
+                      },
+                      {
+                          "s":  3940,
+                          "e":  4005,
+                          "cue":  "Eleven v3 Tags, Voice Cloning, SFX \u0026 ~75ms Flash",
+                          "text":  "Notice real examples: writing \u0027[whispers]\u0027 or \u0027[sigh]\u0027 right inside text directs Eleven v3 to drop its tone mid-sentence; Voice Cloning mirrors someone\u0027s vocal fingerprint from a brief audio sample; Sound Effects generates rain or footsteps from prompts; and Flash v2.5 responds live in roughly 75 milliseconds — making audio watermarks essential against voice spoofing!"
+                      }
+                  ]
+    },
+    {
+        "num":  36,
+        "start":  4005,
+        "end":  4140,
+        "title":  "Holistic Models: Gemini 4 Neon \u0026 GPT-6.3 Astra",
+        "beats":  [
+                      {
+                          "s":  4005,
+                          "e":  4075,
+                          "cue":  "Old Stitched Bots vs Holistic Shared Engine",
+                          "text":  "Look closely at the contrast diagram on Slide 36 — this explains the biggest shift of 2026! Earlier chatbots ran a slow relay race: turn audio into rough text captions (`losing vocal tone and sarcasm!`), ask a text bot, then convert back to voice. Holistic all-in-one models pass text, photos, raw sound waves, and moving video straight into ONE shared brain."
+                      },
+                      {
+                          "s":  4075,
+                          "e":  4140,
+                          "cue":  "Gemini 4 Neon \u0026 GPT-6.3 Astra in Action",
+                          "text":  "Notice how that powers both flagship releases: Google\u0027s November 2026 Gemini 4 Neon pairs fast reasoning across spreadsheets, audio, and video natively (`$3/$15`), while OpenAI\u0027s December 11 GPT-6.3 Astra hears live multi-speaker pitch alongside video motion while handling multi-hour software engineering."
+                      }
+                  ]
+    },
+    {
+        "num":  37,
+        "start":  4140,
+        "end":  4245,
+        "title":  "From GPT-1 to Thinking Models (2018–2025)",
+        "beats":  [
+                      {
+                          "s":  4140,
+                          "e":  4245,
+                          "cue":  "8-Year Sprint Into Frontier Era",
+                          "text":  "Look at eight dazzling years leading directly into today\u0027s giants: 117M GPT-1 (2018) -\u003e GPT-2 inventing English-speaking unicorns in the Andes -\u003e 175B GPT-3 adapting from two examples in your prompt -\u003e ChatGPT hitting 100M users in 2 months -\u003e GPT-4o live voice -\u003e OpenAI o1/o3 (skipping name o2 out of respect for UK telecom O2!) and DeepSeek-R1."
+                      }
+                  ]
+    },
+    {
+        "num":  38,
+        "start":  4245,
+        "end":  4395,
+        "title":  "Frontier Companies Part 1: OpenAI, Anthropic, Google \u0026 xAI",
+        "beats":  [
+                      {
+                          "s":  4245,
+                          "e":  4395,
+                          "cue":  "OpenAI, Anthropic, Google DeepMind \u0026 xAI",
+                          "text":  "Meet the US pioneers: OpenAI (Sam Altman — ChatGPT, GPT Image, Sora 2 \u0026 GPT-6.3 Astra); Anthropic (Dario Amodei — constitutional safety \u0026 Claude Fable/Mythos/Opus); Google DeepMind (Nobel laureate Demis Hassabis — 2017 Transformer, AlphaFold, Nano Banana 3, Gemini 4 Neon, Omni \u0026 SynthID); and xAI (Elon Musk\u0027s 200K+ chip Colossus \u0026 Grok live X pulse)."
+                      }
+                  ]
+    },
+    {
+        "num":  39,
+        "start":  4395,
+        "end":  4545,
+        "title":  "Frontier Companies Part 2: Open-Weight, ElevenLabs \u0026 India",
+        "beats":  [
+                      {
+                          "s":  4395,
+                          "e":  4545,
+                          "cue":  "DeepSeek, Meta, Alibaba, ElevenLabs \u0026 IndiaAI",
+                          "text":  "Meet global open-weight, audio \u0026 regional builders: China\u0027s DeepSeek (sparse low-cost R1 \u0026 V4); Meta Llama 4 (`10M`-word open context); Alibaba Cloud Qwen 3.7-Max; voice specialist ElevenLabs; chip titans NVIDIA \u0026 TSMC; plus India\u0027s ₹10,372 Crore IndiaAI compute grid (~₹65/hr GPUs) powering Sarvam, Ola Krutrim-2 \u0026 BharatGen Param-2 across 22 languages!"
+                      }
+                  ]
+    },
+    {
+        "num":  40,
+        "start":  4545,
+        "end":  4665,
+        "title":  "How Frontier Models Train \u0026 Act Differently",
+        "beats":  [
+                      {
+                          "s":  4545,
+                          "e":  4665,
+                          "cue":  "Four Reasons Frontier Models Differ",
+                          "text":  "Why don\u0027t models act identically? Four differences in how frontier labs train them: Grok sees live X chatter whereas others scan archives; think-first engines (`Nano Banana 3`, `GPT Image`, `Gemini 4 Neon`) plan before drawing; `BharatGen`\u0027s 128K Indic tokenizer avoids chopping local scripts; and closed guardrails (`Claude Mythos 5.2`) contrast with free open weights (`DeepSeek-V4`)."
+                      }
+                  ]
+    },
+    {
+        "num":  41,
+        "start":  4665,
+        "end":  4785,
+        "title":  "Launched Dec 11, 2026: OpenAI GPT-6.3 Astra",
+        "beats":  [
+                      {
+                          "s":  4665,
+                          "e":  4785,
+                          "cue":  "Astra Release Deep Dive",
+                          "text":  "Spotlight OpenAI\u0027s December 11 release: GPT-6.3 Astra! Carries a 1.05M desk uniting text, native speech, and video; scores 67.3% Terminal-Bench 4.1 \u0026 71.7% Vals Index; adds a 24-Hour Persistent Mode; runs 25% faster at $8/$40 per million tokens; and marks OpenAI\u0027s first Critical cybersecurity tier."
+                      }
+                  ]
+    },
+    {
+        "num":  42,
+        "start":  4785,
+        "end":  4920,
+        "title":  "All December 2026 Frontier Models Side by Side",
+        "beats":  [
+                      {
+                          "s":  4785,
+                          "e":  4920,
+                          "cue":  "Complete Frontier Comparison Matrix",
+                          "text":  "Compare all major December 2026 models together cleanly: OpenAI (`GPT-6.3 Astra`, `GPT Image`, `Sora 2`); Anthropic (`Claude Fable 5.2`, `Mythos`, `Opus 5.5`, `Sonnet`); Google (`Gemini 4` family, `Nano Banana 3`, `Omni`); xAI (`Grok 4.7/4.3`); open-weight `DeepSeek-V4`, `Llama 4 Scout` (`10M`) \u0026 `Qwen`; ElevenLabs audio; and India\u0027s `Sarvam`, `Krutrim-2` \u0026 `BharatGen`."
+                      }
+                  ]
+    },
+    {
+        "num":  43,
+        "start":  4920,
+        "end":  5025,
+        "title":  "Company Competition, Chips \u0026 2026 Legal Battles",
+        "beats":  [
+                      {
+                          "s":  4920,
+                          "e":  5025,
+                          "cue":  "Pentagon, Musk Verdict, Bartz \u0026 Chip Race",
+                          "text":  "Summarize key business \u0026 chip tensions behind these companies: Anthropic vs US Pentagon red lines while OpenAI signed defense work; May 18 unanimous jury clearing OpenAI in Musk\u0027s charter suit; Anthropic\u0027s $1.5B book settlement; and global chip rivalry across US Stargate, Chinese efficiency, the EU AI Act, and IndiaAI."
+                      }
+                  ]
+    },
+    {
+        "num":  44,
+        "start":  5025,
+        "end":  5130,
+        "title":  "Quirks \u0026 Honest Check: Are We at AGI or ASI?",
+        "beats":  [
+                      {
+                          "s":  5025,
+                          "e":  5130,
+                          "cue":  "Jagged Intelligence, SynthID \u0026 Level 1-2 Verdict",
+                          "text":  "Keep a level head: Jagged Intelligence still trips models on \u0027strawberry\u0027 or invents smooth bluffs without `SynthID` and `C2PA` watermarks. On ruleless `ARC-AGI-3` video games (`\u003c1%` to `72.56%–81.2%` with custom wrappers) and DeepMind\u0027s 5-level scale, AI overall sits in Level 1 -\u003e Level 2 — NOT full AGI and nowhere near ASI."
+                      }
+                  ]
+    },
+    {
+        "num":  45,
+        "start":  5130,
+        "end":  5235,
+        "title":  "Real Lives Transformed: Medicine \u0026 Farming",
+        "beats":  [
+                      {
+                          "s":  5130,
+                          "e":  5235,
+                          "cue":  "Three Real Impact Stories",
+                          "text":  "Even before AGI, look at real lives touched today: GitLab co-founder Sid Sijbrandij (`25 TB` data -\u003e `19` cancer vaccines, relapse-free since 2025); Paul Conyngham\u0027s dog Rosie (`$3,000` DNA + ChatGPT/`AlphaFold` shrinking tumors `~74%`); and Hiroki Tomiyasu automating `100` hectares in Hokkaido via `$5 ESP32` vents on `LINE`."
+                      }
+                  ]
+    },
+    {
+        "num":  46,
+        "start":  5235,
+        "end":  5310,
+        "title":  "Session 1 Recap: Five Big Lessons",
+        "beats":  [
+                      {
+                          "s":  5235,
+                          "e":  5310,
+                          "cue":  "Session 1 Complete Synthesis",
+                          "text":  "Tie all five lessons together cleanly: 2017 Attention overtook rigid rules; simple tokens, dials, valleys, and bends power learning; 4 stages teach judgment and thinking; think-first images (`Nano Banana 3`), physics video (`Omni`/`Sora 2`), sound (`ElevenLabs`), and holistic engines (`Neon`/`Astra`) unify every sense; and frontier leaders sit solidly at strong collaborative tools."
+                      }
+                  ]
+    },
+    {
+        "num":  47,
+        "start":  5310,
+        "end":  5400,
+        "title":  "End of Session 1 \u0026 Next: Practical AI Usage \u0026 Workflows",
+        "beats":  [
+                      {
+                          "s":  5310,
+                          "e":  5400,
+                          "cue":  "Clean Stop, Session 2 Preview \u0026 Q\u0026A",
+                          "text":  "We pause cleanly right here for Session 1! Next session moves into hands-on Practical AI Usage and Workflows — free research, transcription, and Claude report tools across 7 benchmarked platforms, live MCP connections and Nexaform shipped skills, Antigravity agent swarms plus offline Ollama, structured XML prompts with Meta-Prompting, and spotting deepfakes via C2PA, SynthID, and a strict 5-Step verification checklist. Open floor for your questions!"
+                      }
+                  ]
+    }
+];
+
+        function fmt(sec) { return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`; }
+        let clockSec = 0, clockHandle = null;
+
+        function jumpClock(sec) { clockSec = sec; document.getElementById('clock-display').innerText = fmt(clockSec); highlightActiveBeat(); }
+        function toggleClock() {
+            const btn = document.getElementById('play-btn');
+            if (clockHandle) { clearInterval(clockHandle); clockHandle = null; btn.innerText = 'Resume'; }
+            else {
+                btn.innerText = 'Pause';
+                clockHandle = setInterval(() => { if (clockSec < 5400) clockSec++; document.getElementById('clock-display').innerText = fmt(clockSec); highlightActiveBeat(); }, 1000);
+            }
+        }
+        function resetClock() { clearInterval(clockHandle); clockHandle = null; clockSec = 0; document.getElementById('clock-display').innerText = '00:00'; document.getElementById('play-btn').innerText = 'Start Clock'; highlightActiveBeat(); }
+
+        function highlightActiveBeat() {
+            document.querySelectorAll('.slide-block').forEach(el => el.classList.toggle('active-slide', clockSec >= +el.dataset.start && clockSec < +el.dataset.end));
+            let activeEl = null;
+            document.querySelectorAll('.beat').forEach(el => {
+                const isNow = (clockSec >= +el.dataset.start && clockSec < +el.dataset.end) || (clockSec === 5400 && +el.dataset.end === 5400);
+                el.classList.toggle('now', isNow);
+                if (isNow) activeEl = el;
+            });
+            if (activeEl && document.getElementById('auto-scroll').checked) activeEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function renderScript() {
+            const q = (document.getElementById('search-input').value || '').toLowerCase();
+            document.getElementById('script-root').innerHTML = scriptSlides
+                .filter(sl => !q || sl.title.toLowerCase().includes(q) || sl.beats.some(b => b.text.toLowerCase().includes(q) || b.cue.toLowerCase().includes(q)))
+                .map(sl => `
+                    <div class="slide-block" data-start="${sl.start}" data-end="${sl.end}">
+                        <div class="slide-top">
+                            <h2>Slide ${sl.num} — ${sl.title}</h2>
+                            <span class="time-pill" onclick="jumpClock(${sl.start})">${fmt(sl.start)} – ${fmt(sl.end)} (${sl.end - sl.start}s)</span>
+                        </div>
+                        ${sl.beats.map(b => `
+                            <div class="beat" data-start="${b.s}" data-end="${b.e}">
+                                <div class="beat-head">
+                                    <span class="beat-time" onclick="jumpClock(${b.s})">⏱ ${fmt(b.s)} → ${fmt(b.e)} (${b.e - b.s}s)</span>
+                                    <span class="beat-cue">[${b.cue}]</span>
+                                </div>
+                                <div class="beat-text">${b.text}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `).join('');
+            highlightActiveBeat();
+        }
+        renderScript();
+    </script>
+</body>
+</html>

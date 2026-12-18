@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NotebookLM Visual Picture Pack — How AI Models Are Trained</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #f8fafc; color: #0f172a; padding: 28px; max-width: 1120px; margin: 0 auto;
+        }
+        header {
+            background: #0f172a; color: #f8fafc; padding: 22px 28px; border-radius: 16px; margin-bottom: 24px;
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;
+        }
+        header h1 { font-size: 1.45rem; margin-bottom: 4px; color: #38bdf8; }
+        header p { font-size: 0.92rem; color: #cbd5e1; }
+        .print-btn {
+            background: #00f2fe; color: #041124; border: none; padding: 10px 18px; border-radius: 10px;
+            font-weight: 700; font-size: 0.9rem; cursor: pointer;
+        }
+        .section-title {
+            font-size: 1.15rem; font-weight: 800; color: #0369a1; border-bottom: 2px solid #bae6fd;
+            padding-bottom: 6px; margin: 26px 0 14px;
+        }
+        .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+        .card {
+            background: #ffffff; border: 1px solid #cbd5e1; border-radius: 14px; padding: 14px;
+            display: flex; flex-direction: column; align-items: center; gap: 10px;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06); break-inside: avoid;
+        }
+        .badge {
+            align-self: flex-start; background: #e0f2fe; color: #0369a1; font-size: 0.74rem;
+            font-weight: 700; padding: 3px 9px; border-radius: 999px;
+        }
+        .card img {
+            width: 100%; height: 240px; object-fit: contain; background: #ffffff; border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
+        .card h3 { font-size: 0.98rem; text-align: center; color: #0f172a; }
+        .card p { font-size: 0.84rem; line-height: 1.45; color: #334155; text-align: center; }
+        .file-path {
+            font-family: Consolas, monospace; font-size: 0.74rem; color: #475569; background: #f1f5f9;
+            padding: 3px 8px; border-radius: 6px; word-break: break-all;
+        }
+        @media print {
+            body { background: #ffffff; padding: 0; }
+            .print-btn { display: none; }
+            header { background: #0f172a !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .card { page-break-inside: avoid; box-shadow: none; }
+        }
+        @media (max-width: 780px) { .grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <header>
+        <div>
+            <h1>NotebookLM Visual Picture Pack: How Artificial Intelligence (AI) Models Are Trained</h1>
+            <p>17 Curated Diagrams &amp; Historical Photos from <code>D:\aipresentatiotn\assets\</code> • Print as Portable Document Format (PDF) or upload standalone images into NotebookLM</p>
+        </div>
+        <button class="print-btn" onclick="window.print()">Print / Save as PDF</button>
+    </header>
+
+    <div class="section-title">Part A: Neurons, Weights, Loss, Backpropagation &amp; Optimizers (Scenes 1–3)</div>
+    <div class="grid">
+        <div class="card">
+            <span class="badge">Scene 1 • First Physical Weight Dials (1958)</span>
+            <img src="assets/perceptron_1958.jpg" alt="1958 Mark I Perceptron">
+            <h3>Frank Rosenblatt &amp; The Mark I Perceptron</h3>
+            <p>Original 1958 neural hardware using motorized dials (potentiometers) that physically rotated to learn pattern weights from errors.</p>
+            <div class="file-path">assets/perceptron_1958.jpg</div>
+        </div>
+        <div class="card">
+            <span class="badge">Scene 1 • Hardware Stimulus-Response Blueprint</span>
+            <img src="assets/perceptron_diagram.png" alt="Mark I Perceptron Operator Diagram">
+            <h3>Perceptron Sensory-to-Response Wiring</h3>
+            <p>Official 1960 operator schematic showing Camera input sensors, Association Units, and electrical Response Weight panels.</p>
+            <div class="file-path">assets/perceptron_diagram.png</div>
+        </div>
+        <div class="card">
+            <span class="badge">Scene 2 • Multi-Layer Soundboard Architecture</span>
+            <img src="assets/neural_net.png" alt="Artificial Neural Network">
+            <h3>Artificial Neural Network (ANN): Input ➔ Hidden ➔ Output</h3>
+            <p>Every arrow carries a tunable Weight slider paired with each neuron's Baseline Tilt (Bias), forming millions to trillions of Parameters.</p>
+            <div class="file-path">assets/neural_net.png</div>
+        </div>
+        <div class="card">
+            <span class="badge">Scene 2 • Gradient Descent Downhill Valley</span>
+            <img src="assets/gradient_descent_3d.png" alt="Gradient Descent Steps">
+            <h3>Gradient Descent: Stepping Down Into Lower Error</h3>
+            <p>Visualizes nudging billions of random dials step-by-step down the Cross-Entropy Loss contour toward accurate token prediction.</p>
+            <div class="file-path">assets/gradient_descent_3d.png</div>
+        </div>
+        <div class="card">
+            <span class="badge">Scene 2 • Momentum &amp; AdamW Optimizer Intuition</span>
+            <img src="assets/gradient_momentum.png" alt="Gradient Descent with Momentum vs Zigzag">
+            <h3>Why Momentum &amp; AdamW Beat Naive Zigzags</h3>
+            <p>Adaptive Moment Estimation with Decoupled Weight Decay (AdamW) combines heavy-ball rolling momentum with individual per-weight step sizing.</p>
+            <div class="file-path">assets/gradient_momentum.png</div>
+        </div>
+        <div class="card">
+            <span class="badge">Scene 2 • Sending Blame Backward</span>
+            <img src="assets/backpropagation_flow.png" alt="Backpropagation Chain Rule Diagram">
+            <h3>Backpropagation: Tracing Loss Backward Through Layers</h3>
+            <p>Forward predictions hit the Loss "Oops Meter" L(theta); Backpropagation propagates blame backward to calculate each Weight matrix's exact nudge.</p>
+            <div class="file-path">assets/backpropagation_flow.png</div>
+        </div>
+    </div>
+
+    <div class="section-title">Part B: Activation Functions &amp; The 2017 Transformer Engine (Scenes 4–5)</div>
+    <div class="grid">
+        <div class="card">
+            <span class="badge">Scene 4 • 1980s Vanishing Gradient Trap</span>
+            <img src="assets/sigmoid_curve.png" alt="Sigmoid Curve">
+            <h3>Sigmoid Activation Function (0 to 1)</h3>
+            <p>Classic S-curve whose gentle max slope (0.25) and flat outer tails starved deep networks of Backpropagation gradients across many layers.</p>
+            <div class="file-path">assets/sigmoid_curve.png</div>
+        </div>
+        <div class="card">
+            <span class="badge">Scene 4 • Modern Non-Linearity Breakthrough</span>
+            <img src="assets/relu_curve.png" alt="ReLU Plot">
+            <h3>Rectified Linear Unit (ReLU, max(0, x))</h3>
+            <p>Fast hockey-stick bouncer blocking negative noise and passing positive signals at slope 1.0 — later smoothed into GELU and dual-branch SwiGLU.</p>
+            <div class="file-path">assets/relu_curve.png</div>
+        </div>
+        <div class="card">
+            <span class="badge">Scene 5 • June 2017 Transformer Blueprint</span>
+            <img src="assets/transformer_architecture.png" alt="Transformer Architecture">
+            <h3>2017 "Attention Is All You Need" Architecture</h3>
+            <p>Replaced word-by-word sequential bottlenecks with parallel Multi-Head Attention, Feed-Forward Networks, Residual Highways &amp; Softmax outputs.</p>
+            <div class="file-path">assets/transformer_architecture.png</div>
+        </div>
+        <div class="card">
+            <span class="badge">Scene 5 • Query, Key, Value Math Core</span>
+            <img src="assets/self_attention_diagram.png" alt="Scaled Dot-Product Attention">
+            <h3>Scaled Dot-Product Self-Attention (Q, K, V)</h3>
+            <p>Query search slips match Key labels, divide by Square Root of Key Dimension (sqrt(d_k)) to prevent Softmax clipping, and blend Value content.</p>
+            <div class="file-path">assets/self_attention_diagram.png</div>
+        </div>
+        <div class="card">
+            <span class="badge">Scene 5 • Parallel Grammar &amp; Context Spotlights</span>
+            <img src="assets/multi_head_attention.png" alt="Multi-Head Attention">
+            <h3>Multi-Head Attention Stack</h3>
+            <p>Runs multiple parallel Query-Key-Value spotlights simultaneously — tracking pronouns, modifiers, verbs, and context ambiguity at once.</p>
+            <div class="file-path">assets/multi_head_attention.png</div>
+        </div>
+        <div class="card">
+            <span class="badge">Scene 5 • Decoder Anti-Cheating Blindfold</span>
+            <img src="assets/decoder_causal_mask.png" alt="Decoder Masked Self-Attention">
+            <h3>Masked Causal Self-Attention (-Infinity Blindfold)</h3>
+            <p>Sets future token scores to Negative Infinity so every token trains next-token prediction in parallel without peeking at tomorrow's word.</p>
+            <div class="file-path">assets/decoder_causal_mask.png</div>
+        </div>
+    </div>
+
+    <div class="section-title">Part C: Post-Training Alignment (<code>RLHF</code>), Verifiable Reasoning (<code>RLVR</code>) &amp; Clusters (Scenes 6–8)</div>
+    <div class="grid">
+        <div class="card">
+            <span class="badge">Scene 6 • Stages 2 &amp; 3 Alignment Pipeline</span>
+            <img src="assets/rlhf_pipeline_diagram.png" alt="RLHF Pipeline Diagram">
+            <h3>Reinforcement Learning from Human Feedback (RLHF)</h3>
+            <p>Supervised Fine-Tuning (SFT) builds an initial assistant; Human Annotators rank pairs to train a Reward Model guiding Proximal Policy Optimization (PPO).</p>
+            <div class="file-path">assets/rlhf_pipeline_diagram.png</div>
+        </div>
+        <div class="card">
+            <span class="badge">Scene 7 • Stage 4 Self-Practice Reasoning Loop</span>
+            <img src="assets/rl_loop_diagram.png" alt="Reinforcement Learning Agent Loop">
+            <h3>Reinforcement Learning (RL): Agent, Action &amp; Verifiable Reward</h3>
+            <p>In Stage 4 (RLVR &amp; Group Relative Policy Optimization [GRPO]), compilers and exact math verifiers replace fuzzy Reward Models to reward real logic.</p>
+            <div class="file-path">assets/rl_loop_diagram.png</div>
+        </div>
+        <div class="card">
+            <span class="badge">Scene 7 • Beyond Human Imitation</span>
+            <img src="assets/alphago_game4.jpg" alt="AlphaGo vs Lee Sedol Game Record">
+            <h3>Self-Play Breakthroughs (AlphaGo Intuition)</h3>
+            <p>Stages 1–2 imitate recorded human knowledge; Stage 4 verifiable Reinforcement Learning mirrors self-play to discover creative reasoning steps.</p>
+            <div class="file-path">assets/alphago_game4.jpg</div>
+        </div>
+        <div class="card">
+            <span class="badge">Scene 8 • Hardware Scaling &amp; Mixture-of-Experts</span>
+            <img src="assets/nvidia_h100.png" alt="NVIDIA Hopper H100 GPUs">
+            <h3>NVIDIA Hopper H100 Graphics Processing Units (GPUs)</h3>
+            <p>Paired with supercomputer racks, FlashAttention (on-chip SRAM tiling), and Mixture-of-Experts (MoE) routing to train trillion-scale frontier models.</p>
+            <div class="file-path">assets/nvidia_h100.png</div>
+        </div>
+        <div class="card" style="grid-column: span 2;">
+            <span class="badge">Scene 8 • Mega-Cluster Infrastructure</span>
+            <img src="assets/supercomputer_cluster.jpg" alt="Supercomputer Cluster Racks" style="height:210px;">
+            <h3>High-Density Compute Clusters (100,000+ Chip Frontier Era)</h3>
+            <p>Pre-training on 15+ trillion web tokens and synthetic reasoning traces requires massive liquid-cooled data centers running continuous Backpropagation.</p>
+            <div class="file-path">assets/supercomputer_cluster.jpg</div>
+        </div>
+    </div>
+</body>
+</html>

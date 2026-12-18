@@ -1,0 +1,1974 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Practical AI Usage, MCP & Verification — Session 2</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-gradient: radial-gradient(circle at 50% 45%, #0e203c 0%, #060e1f 55%, #030712 100%);
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            --accent-cyan: #00f2fe;
+            --accent-blue: #3b82f6;
+            --accent-purple: #c084fc;
+            --accent-green: #34d399;
+            --accent-amber: #fbbf24;
+            --accent-red: #f87171;
+            --glass-bg: rgba(13, 23, 44, 0.74);
+            --glass-border: rgba(255, 255, 255, 0.11);
+            --card-bg: rgba(255, 255, 255, 0.035);
+            --card-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+            --transition-speed: 0.55s;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg-gradient);
+            color: var(--text-primary);
+            overflow: hidden;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            user-select: none;
+        }
+
+        .ambient-glow {
+            position: fixed;
+            width: 48vw; height: 48vw;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(59, 130, 246, 0.16) 0%, rgba(0, 0, 0, 0) 70%);
+            z-index: 1;
+            pointer-events: none;
+            filter: blur(110px);
+            animation: floatGlow 20s infinite ease-in-out;
+        }
+        .glow-1 { top: -12%; left: -10%; }
+        .glow-2 {
+            bottom: -14%; right: -10%;
+            background: radial-gradient(circle, rgba(192, 132, 252, 0.15) 0%, rgba(0, 0, 0, 0) 70%);
+            animation-delay: -8s;
+        }
+        .glow-3 {
+            top: 35%; left: 45%;
+            width: 30vw; height: 30vw;
+            background: radial-gradient(circle, rgba(0, 242, 254, 0.08) 0%, rgba(0, 0, 0, 0) 70%);
+            animation-delay: -14s;
+        }
+
+        @keyframes floatGlow {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(4%, 5%) scale(1.09); }
+        }
+
+        #progress-container {
+            position: fixed; top: 0; left: 0;
+            width: 100%; height: 5px;
+            background: rgba(255, 255, 255, 0.06);
+            z-index: 120;
+        }
+        #progress-bar {
+            height: 100%; width: 0%;
+            background: linear-gradient(90deg, var(--accent-blue), var(--accent-cyan), var(--accent-purple));
+            box-shadow: 0 0 14px rgba(0, 242, 254, 0.65);
+            transition: width 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .session-badge-top {
+            position: fixed; top: 18px; left: 30px; z-index: 120;
+            font-size: 0.78rem; font-weight: 700; letter-spacing: 0.1em;
+            text-transform: uppercase; color: var(--text-muted);
+            display: flex; align-items: center; gap: 8px;
+        }
+        .pulse-dot {
+            width: 8px; height: 8px; border-radius: 50%;
+            background: var(--accent-cyan);
+            box-shadow: 0 0 10px var(--accent-cyan);
+            animation: pulseDot 2s infinite;
+        }
+        @keyframes pulseDot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.45; transform: scale(1.35); }
+        }
+
+        .top-bar-actions {
+            position: fixed; top: 16px; right: 26px;
+            display: flex; gap: 10px; z-index: 120;
+        }
+        .pill-btn {
+            font-size: 0.76rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em;
+            color: var(--text-secondary); cursor: pointer;
+            border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 999px;
+            padding: 6px 14px; background: rgba(10, 18, 36, 0.65);
+            backdrop-filter: blur(12px); transition: all 0.25s ease;
+        }
+        .pill-btn:hover, .pill-btn.active {
+            color: var(--accent-cyan); border-color: var(--accent-cyan);
+            background: rgba(0, 242, 254, 0.1);
+        }
+
+        #presentation-viewport {
+            position: relative; width: 100%; height: 100%;
+            display: flex; justify-content: center; align-items: center; z-index: 2;
+        }
+
+        .slide-deck {
+            position: relative; width: 93%; max-width: 1440px;
+            height: 85%; max-height: 900px; perspective: 1600px;
+        }
+
+        .slide {
+            position: absolute; inset: 0;
+            opacity: 0; visibility: hidden;
+            transform: translateX(70px) scale(0.965);
+            transition: opacity var(--transition-speed) cubic-bezier(0.16, 1, 0.3, 1),
+                        visibility var(--transition-speed) cubic-bezier(0.16, 1, 0.3, 1),
+                        transform var(--transition-speed) cubic-bezier(0.16, 1, 0.3, 1);
+            display: flex; flex-direction: column;
+            background: var(--glass-bg);
+            backdrop-filter: blur(26px); -webkit-backdrop-filter: blur(26px);
+            border: 1px solid var(--glass-border);
+            border-radius: 26px; box-shadow: var(--card-shadow);
+            padding: 34px 44px; overflow: hidden;
+        }
+
+        .slide::before {
+            content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(0, 242, 254, 0.45), rgba(192, 132, 252, 0.45), transparent);
+        }
+
+        .slide.active { opacity: 1; visibility: visible; transform: translateX(0) scale(1); z-index: 20; }
+        .slide.prev { opacity: 0; visibility: hidden; transform: translateX(-70px) scale(0.965); z-index: 5; }
+
+        .slide.active .anim-pop { animation: popIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) both; }
+        .slide.active .anim-delay-1 { animation-delay: 0.08s; }
+        .slide.active .anim-delay-2 { animation-delay: 0.16s; }
+        .slide.active .anim-delay-3 { animation-delay: 0.24s; }
+        @keyframes popIn {
+            from { opacity: 0; transform: translateY(18px) scale(0.985); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .gentle-bob { animation: floatElement 6.5s ease-in-out infinite; }
+        @keyframes floatElement {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .slide-header { margin-bottom: 16px; width: 100%; flex-shrink: 0; }
+        .slide-body { display: flex; flex-direction: column; width: 100%; flex: 1; min-height: 0; gap: 16px; }
+        .slide-layout-split { display: grid; grid-template-columns: 1.08fr 0.92fr; gap: 24px; width: 100%; height: 100%; min-height: 0; align-items: stretch; }
+        .slide-layout-even { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; width: 100%; height: 100%; min-height: 0; align-items: stretch; }
+
+        h1, h2, h3, h4 { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; line-height: 1.18; letter-spacing: -0.02em; }
+        .slide h2 {
+            font-size: clamp(1.65rem, 2.8vw, 2.45rem);
+            background: linear-gradient(120deg, #ffffff 42%, var(--accent-cyan));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .slide h3 { font-size: clamp(1.12rem, 1.8vw, 1.42rem); margin-bottom: 10px; color: var(--text-primary); }
+        .slide h4 { font-size: clamp(1rem, 1.55vw, 1.24rem); color: var(--accent-cyan); }
+        p { font-size: clamp(0.94rem, 1.32vw, 1.1rem); line-height: 1.55; color: var(--text-secondary); }
+
+        code {
+            font-family: 'JetBrains Mono', monospace; font-size: 0.88em;
+            background: rgba(0, 242, 254, 0.1); border: 1px solid rgba(0, 242, 254, 0.22);
+            color: var(--accent-cyan); padding: 1px 6px; border-radius: 6px;
+        }
+
+        .meta-text {
+            font-size: clamp(0.7rem, 1.05vw, 0.84rem); color: var(--accent-blue);
+            text-transform: uppercase; letter-spacing: 0.16em; margin-bottom: 5px; font-weight: 700;
+            display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+        }
+        .time-chip {
+            font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; letter-spacing: 0.05em;
+            color: var(--accent-cyan); background: rgba(0, 242, 254, 0.09);
+            border: 1px solid rgba(0, 242, 254, 0.25); padding: 2px 8px; border-radius: 999px;
+        }
+
+        .float-card {
+            background: var(--card-bg); border: 1px solid rgba(255, 255, 255, 0.09);
+            border-radius: 20px; padding: 22px 26px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+            transition: border-color 0.3s, background 0.3s; width: 100%;
+        }
+        .float-card:hover { border-color: rgba(0, 242, 254, 0.34); background: rgba(255, 255, 255, 0.055); }
+
+        .takeaway-box {
+            margin-top: 12px; padding: 13px 16px; border-radius: 14px;
+            background: linear-gradient(135deg, rgba(0, 242, 254, 0.11), rgba(59, 130, 246, 0.08));
+            border: 1px solid rgba(0, 242, 254, 0.32);
+            font-size: clamp(0.9rem, 1.22vw, 1.02rem); line-height: 1.5; color: #e0f2fe;
+        }
+        .takeaway-box strong { color: var(--accent-cyan); }
+
+        ul { list-style: none; }
+        li {
+            position: relative; margin-bottom: 12px; padding-left: 22px;
+            font-size: clamp(0.94rem, 1.32vw, 1.1rem); color: var(--text-primary); line-height: 1.5;
+        }
+        li::before { content: "✦"; position: absolute; left: 0; top: 0; color: var(--accent-cyan); font-weight: bold; }
+
+        .highlight-blue { color: var(--accent-blue); font-weight: 700; }
+        .highlight-cyan { color: var(--accent-cyan); font-weight: 700; }
+        .highlight-purple { color: var(--accent-purple); font-weight: 700; }
+        .highlight-green { color: var(--accent-green); font-weight: 700; }
+        .highlight-amber { color: var(--accent-amber); font-weight: 700; }
+        .highlight-red { color: var(--accent-red); font-weight: 700; }
+
+        .cards-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; width: 100%; }
+        .cards-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; width: 100%; }
+        .cards-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; width: 100%; }
+
+        /* FULL-FRAME IMAGE CONTAINERS (NEVER CROPPED) */
+        .image-container {
+            position: relative; width: 100%; height: 100%; min-height: 0;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            gap: 12px; border-radius: 18px;
+        }
+        .slide-img {
+            max-width: 100%; max-height: 100%; width: auto; height: auto;
+            object-fit: contain; border-radius: 14px;
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.6); border: 1px solid rgba(255, 255, 255, 0.14);
+            transition: transform 0.35s ease; background: rgba(5, 11, 24, 0.55);
+        }
+        .slide-img:hover { transform: scale(1.02); }
+
+        .visual-showcase {
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            gap: 12px; height: 100%; min-height: 0; width: 100%;
+        }
+        .visual-pair {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 14px; width: 100%; align-items: stretch;
+        }
+        .photo-tile {
+            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+            background: rgba(6, 13, 28, 0.7); border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 14px; padding: 10px; width: 100%; min-height: 0; text-align: center;
+        }
+        .diagram-card {
+            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+            background: rgba(255, 255, 255, 0.96); border: 1px solid rgba(0, 242, 254, 0.4);
+            border-radius: 14px; padding: 10px; width: 100%; min-height: 0; text-align: center;
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+        }
+        .full-frame-img {
+            max-width: 100%; width: auto; max-height: 360px; height: auto;
+            object-fit: contain; border-radius: 10px; display: block;
+            transition: transform 0.3s ease;
+        }
+        .visual-pair .full-frame-img { max-height: 250px; }
+        .card-img { max-height: 175px; max-width: 100%; width: auto; height: auto; object-fit: contain; border-radius: 10px; display: block; }
+        .full-frame-img:hover, .card-img:hover { transform: scale(1.025); }
+
+        .photo-caption { font-size: 0.76rem; color: var(--text-secondary); font-weight: 600; line-height: 1.3; }
+        .diagram-card .photo-caption { color: #0f172a; font-weight: 700; }
+        .diagram-card code { color: #0369a1; background: rgba(3, 105, 161, 0.1); border-color: rgba(3, 105, 161, 0.25); }
+
+        .cert-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; width: 100%; }
+        .cert-card {
+            background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.09);
+            border-radius: 16px; padding: 12px; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; transition: all 0.3s;
+        }
+        .cert-card:hover { border-color: var(--accent-cyan); transform: translateY(-3px); }
+        .cert-card img { max-height: 155px; width: auto; max-width: 100%; object-fit: contain; border-radius: 8px; margin-bottom: 8px; }
+        .cert-title { font-size: 0.95rem; font-weight: 700; text-align: center; color: var(--text-primary); }
+
+        .timeline-table, .matrix-table { width: 100%; border-collapse: collapse; font-size: clamp(0.84rem, 1.15vw, 0.98rem); }
+        .timeline-table th, .matrix-table th {
+            text-align: left; border-bottom: 2px solid rgba(0, 242, 254, 0.25);
+            padding: 9px 11px; color: var(--accent-cyan); font-weight: 700; background: rgba(255, 255, 255, 0.04);
+        }
+        .timeline-table td, .matrix-table td {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 9px 11px; color: var(--text-primary); vertical-align: top; line-height: 1.45;
+        }
+        .timeline-year { font-family: 'JetBrains Mono', monospace; font-weight: 800; color: var(--accent-blue); white-space: nowrap; }
+
+        .content-scroll { overflow-y: auto; max-height: 100%; padding-right: 8px; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.18) transparent; }
+        .content-scroll::-webkit-scrollbar { width: 5px; }
+        .content-scroll::-webkit-scrollbar-thumb { background-color: rgba(255,255,255,0.22); border-radius: 3px; }
+
+        .fragment { opacity: 0; transform: translateY(14px); transition: opacity 0.45s ease, transform 0.45s ease; }
+        .fragment.visible { opacity: 1; transform: translateY(0); }
+
+        .flow-step {
+            background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 12px; padding: 11px 16px; text-align: center; font-size: clamp(0.88rem, 1.18vw, 1rem);
+            animation: subtlePulse 4s ease-in-out infinite;
+        }
+        .flow-step:nth-child(3) { animation-delay: 0.8s; }
+        .flow-step:nth-child(5) { animation-delay: 1.6s; }
+        @keyframes subtlePulse {
+            0%, 100% { border-color: rgba(255, 255, 255, 0.12); }
+            50% { border-color: rgba(0, 242, 254, 0.45); }
+        }
+
+        #slide-counter {
+            position: fixed; bottom: 24px; left: 42px;
+            font-family: 'JetBrains Mono', monospace; font-size: 0.95rem;
+            color: var(--text-secondary); font-weight: 600; z-index: 120;
+            display: flex; align-items: center; gap: 14px;
+        }
+        .controls { position: fixed; bottom: 18px; right: 36px; display: flex; gap: 12px; z-index: 120; }
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.14);
+            color: var(--text-primary); width: 46px; height: 46px; border-radius: 50%; cursor: pointer;
+            display: flex; justify-content: center; align-items: center; backdrop-filter: blur(10px);
+            transition: all 0.25s; font-size: 1rem;
+        }
+        .nav-btn:hover { background: rgba(0, 242, 254, 0.16); border-color: var(--accent-cyan); color: var(--accent-cyan); transform: translateY(-2px); }
+
+        .title-subtitle { font-size: clamp(1.05rem, 1.8vw, 1.35rem); color: var(--text-secondary); margin-top: 12px; margin-bottom: 22px; }
+        .author-tag {
+            font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; color: var(--accent-cyan);
+            border-top: 1px solid rgba(255,255,255,0.14); padding-top: 16px;
+            display: flex; align-items: center; gap: 15px;
+        }
+        .author-tag img { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; border: 2px solid var(--accent-cyan); }
+
+        #help-modal, #grid-modal, #glossary-modal {
+            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.94);
+            padding: 26px; background: rgba(9, 17, 36, 0.96); backdrop-filter: blur(28px);
+            border: 1px solid rgba(0, 242, 254, 0.28); border-radius: 22px;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.75); z-index: 250;
+            display: none; flex-direction: column; gap: 12px;
+        }
+        #help-modal { width: 420px; }
+        #grid-modal { width: min(1180px, 92vw); max-height: 84vh; }
+        #glossary-modal { width: min(1100px, 92vw); max-height: 82vh; }
+        #help-modal.open, #grid-modal.open, #glossary-modal.open { display: flex; animation: modalIn 0.25s ease forwards; }
+        @keyframes modalIn { from { opacity: 0; transform: translate(-50%, -50%) scale(0.94); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
+
+        .grid-thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; overflow-y: auto; padding-right: 6px; }
+        .grid-thumb {
+            background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px; padding: 11px; cursor: pointer; transition: all 0.2s; text-align: left;
+        }
+        .grid-thumb:hover, .grid-thumb.current { border-color: var(--accent-cyan); background: rgba(0, 242, 254, 0.1); }
+        .grid-thumb-num { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--accent-cyan); font-weight: 700; }
+        .grid-thumb-title { font-size: 0.84rem; font-weight: 700; color: var(--text-primary); margin-top: 4px; }
+        .grid-thumb-time { font-size: 0.7rem; color: var(--text-muted); margin-top: 4px; }
+
+        #notes-drawer {
+            position: fixed; bottom: 76px; left: 50%; transform: translateX(-50%);
+            width: min(1120px, 92vw); max-height: 240px;
+            background: rgba(6, 12, 26, 0.95); backdrop-filter: blur(22px);
+            border: 1px solid rgba(0, 242, 254, 0.35); border-radius: 18px; padding: 16px 22px;
+            z-index: 200; display: none; flex-direction: column; gap: 10px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8); overflow-y: auto;
+        }
+        #notes-drawer.open { display: flex; }
+        .notes-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 8px; }
+        .timer-box { display: flex; align-items: center; gap: 8px; font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; color: var(--accent-green); }
+        .small-btn {
+            background: rgba(59, 130, 246, 0.2); border: 1px solid rgba(59, 130, 246, 0.45);
+            color: #fff; padding: 5px 11px; border-radius: 8px; font-size: 0.8rem; font-weight: 600; cursor: pointer;
+        }
+        .news-link { color: var(--accent-cyan); text-decoration: underline; font-size: 0.8rem; word-break: break-all; }
+
+        @media (max-width: 960px) {
+            .slide { padding: 24px 22px; }
+            .slide-layout-split, .slide-layout-even, .cards-grid-2, .cards-grid-3, .cards-grid-4, .visual-pair { grid-template-columns: 1fr; overflow-y: auto; }
+            .full-frame-img, .slide-img { max-height: 220px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="ambient-glow glow-1"></div>
+    <div class="ambient-glow glow-2"></div>
+    <div class="ambient-glow glow-3"></div>
+
+    <div id="progress-container"><div id="progress-bar"></div></div>
+
+    <div class="session-badge-top">
+        <span class="pulse-dot"></span>
+        <span>Session 2 • 90-Minute Masterclass • 46 Slides</span>
+    </div>
+
+    <div class="top-bar-actions">
+        <button class="pill-btn" id="notes-toggle-btn" onclick="toggleNotes()">Notes (N)</button>
+        <button class="pill-btn" onclick="toggleGrid(true)">Slides (G)</button>
+        <button class="pill-btn" onclick="toggleGlossary(true)">Acronyms (A)</button>
+        <button class="pill-btn" onclick="toggleHelp(true)">Help (?)</button>
+    </div>
+
+    <div id="presentation-viewport">
+        <div class="slide-deck">
+
+            <!-- SLIDE 1: Session 2 Title Slide -->
+            <div class="slide active" data-time="00:00 – 01:30 (90s)" data-title="Practical AI Usage & Workflows — Session 2">
+                <div class="slide-body" style="justify-content: center;">
+                    <div class="slide-layout-split" style="align-items: center;">
+                        <div class="anim-pop">
+                            <div class="meta-text">Session 2 Masterclass <span class="time-chip">00:00 – 01:30</span></div>
+                            <h1 style="font-size: clamp(2.35rem, 4.4vw, 3.7rem); background: linear-gradient(135deg, #fff 38%, var(--accent-cyan)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Practical AI Usage &amp; Workflows</h1>
+                            <p class="title-subtitle">Free Domain Tools, Benchmarking Platforms, Real-Life <code>MCP</code> &amp; Shipped Skills (<code>Nexaform</code>), Agent Swarms, Prompt Mastery &amp; Verification</p>
+                            <div class="author-tag">
+                                <img src="nl bhattarai.png" alt="NL Bhattarai" onerror="this.style.display='none'">
+                                <div>
+                                    <div style="font-size: clamp(1.1rem, 1.8vw, 1.35rem); color: #fff;">Presented by NL Bhattarai</div>
+                                    <div style="font-size: 0.9rem; color: var(--text-muted); font-weight: 500;">Hands-On Workflows • Free Local &amp; Cloud Tools • December 2026</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="float-card gentle-bob anim-pop anim-delay-1">
+                            <h4 class="highlight-cyan" style="margin-bottom: 10px;">Today's 90-Minute Roadmap</h4>
+                            <ol style="margin-left: 20px; font-size: clamp(0.88rem, 1.2vw, 1.02rem); line-height: 1.68; color: var(--text-secondary);">
+                                <li><strong style="color:#fff;">Domain Workflows (00–15m):</strong> Research, Transcription, Reports, Diffs, Decks &amp; News</li>
+                                <li><strong style="color:#fff;">7 Major Free Platforms (15–25m):</strong> Strengths, Limits &amp; Reading Benchmarks</li>
+                                <li><strong style="color:#fff;">Connectors, <code>MCP</code> &amp; Skills (25–40m):</strong> <code>Nexaform</code> Case Study, Workspace &amp; Automations</li>
+                                <li><strong style="color:#fff;">Antigravity, Swarms &amp; Localized <code>NID</code> Tools (40–55m):</strong> <code>n8n</code>, <code>Ollama</code> &amp; <code>4</code> Local Tools</li>
+                                <li><strong style="color:#fff;">Prompt Craft &amp; Reasoning (55–70m):</strong> <code>5-Part</code> Formula, <code>CoT</code> &amp; Meta-Prompting</li>
+                                <li><strong style="color:#fff;">Detection &amp; Fact Audits (70–90m):</strong> Deepfakes, <code>C2PA</code>, <code>SynthID</code> &amp; <code>5-Step</code> Verification</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 2: Golden Data Safety Rule (Green Zone vs Red Zone) -->
+            <div class="slide" data-time="01:30 – 03:00 (90s)" data-title="Data Boundaries: Green Zone vs. Red Zone">
+                <div class="slide-header">
+                    <div class="meta-text">Before Starting • Essential Data Safety <span class="time-chip">01:30 – 03:00</span></div>
+                    <h2>One Non-Negotiable Rule: Public Cloud vs. Private Local Tools</h2>
+                </div>
+                <div class="slide-body">
+                    <div class="slide-layout-even">
+                        <div class="float-card content-scroll anim-pop" style="border-color:rgba(74,222,128,0.45);">
+                            <h3 style="color:var(--accent-green);">Green Zone: Safe for Free Cloud AI</h3>
+                            <ul>
+                                <li class="fragment"><strong class="highlight-green">What Belongs Here:</strong> Public news articles, YouTube briefings, official gazettes, public laws, anonymized templates, and general skill building.</li>
+                                <li class="fragment"><strong class="highlight-cyan">Best Tools:</strong> <code>Perplexity</code>, <code>Gemini</code>, <code>Claude</code>, <code>ChatGPT</code>, <code>NotebookLM</code>, <code>TurboScribe</code>, <code>Gamma</code>, <code>Kimi</code>, <code>Grok</code>, <code>DeepSeek</code>.</li>
+                                <li class="fragment"><strong class="highlight-blue">Why It Works:</strong> External servers safely chew through messy public info without risking citizen privacy.</li>
+                            </ul>
+                        </div>
+                        <div class="float-card content-scroll anim-pop anim-delay-1" style="border-color:rgba(248,113,113,0.45);">
+                            <h3 style="color:var(--accent-red);">Red Zone: Never Upload to Free Cloud Tools</h3>
+                            <ul>
+                                <li class="fragment"><strong class="highlight-red">What Stays Strictly Local:</strong> Confidential internal memos, unredacted citizen ID numbers, private call logs, personal financial files, and unpublished recordings.</li>
+                                <li class="fragment"><strong class="highlight-amber">Zero-Upload Alternatives:</strong> Run open-source <strong><code>Local Whisper</code></strong> for private audio and <strong><code>Local Llama / Qwen (via Ollama)</code></strong> offline on your own computer.</li>
+                                <li class="fragment"><strong class="highlight-green">Golden Habit:</strong> Zero bytes leave your office network when models execute locally!</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 3: Part 1 — Deep Research & Open-Source Scoping -->
+            <div class="slide" data-time="03:00 – 04:45 (105s)" data-title="Part 1: Deep Research & Source Scoping">
+                <div class="slide-header">
+                    <div class="meta-text">Part 1 • Free Domain Workflows <span class="time-chip">03:00 – 04:45</span></div>
+                    <h2>1. Deep Research: Turning <code>30</code> Browser Tabs Into Cited Briefs</h2>
+                </div>
+                <div class="slide-body">
+                    <div class="cards-grid-2 anim-pop" style="height:100%; align-items:stretch;">
+                        <div class="float-card content-scroll">
+                            <h4 style="margin-bottom:8px;">Best Free Research Tools</h4>
+                            <ul>
+                                <li><strong><code>Perplexity</code> (Free):</strong> Real-time web search with clickable numbered citations beside every claim (<code>3</code> multi-step Pro Searches/day + unlimited cited lookups).</li>
+                                <li><strong><code>Gemini Deep Research</code>:</strong> Builds a multi-step research plan, browses dozens of pages autonomously in the background, and returns a structured cited dossier.</li>
+                                <li><strong><code>ChatGPT Search</code> &amp; <code>Consensus</code>:</strong> Use ChatGPT to cross-check summaries cleanly, and <strong><code>Consensus</code></strong> (<code>200M+</code> peer-reviewed papers) for medical, environmental, or cyber facts!</li>
+                            </ul>
+                        </div>
+                        <div class="float-card content-scroll" style="border-color:rgba(0,242,254,0.35);">
+                            <h4 style="color:var(--accent-cyan); margin-bottom:8px;">3-Step Research Workflow &amp; Example</h4>
+                            <p style="font-size:0.88rem; margin-bottom:8px;"><strong>1. Define Boundaries:</strong> Fix region, years (<code>2024–2026</code>), and allowed sources (<code>NRB notices</code>, official releases).<br><strong>2. Run Parallel Checks:</strong> Query both <code>Perplexity</code> and <code>Gemini</code>.<br><strong>3. Audit Every Link:</strong> Click citations before quoting anything!</p>
+                            <div style="font-family:'JetBrains Mono', monospace; font-size:0.8rem; background:rgba(0,0,0,0.35); padding:11px; border-radius:10px; line-height:1.5; color:#e2e8f0;">
+                                "Summarize public Nepal Rastra Bank digital payment updates (2024–2026) as a dated timeline with URLs. Mark unconfirmed dates as [UNVERIFIED]."
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 4: Transcription Workflows -->
+            <div class="slide" data-time="04:45 – 06:30 (105s)" data-title="Transcription: YouTube, NotebookLM, TurboScribe & Whisper">
+                <div class="slide-header">
+                    <div class="meta-text">Part 1 • Free Domain Workflows <span class="time-chip">04:45 – 06:30</span></div>
+                    <h2>2. Audio &amp; Video Transcription: Search <code>90</code>-Minute Clips in Seconds</h2>
+                </div>
+                <div class="slide-body">
+                    <div class="float-card content-scroll anim-pop">
+                        <table class="matrix-table">
+                            <thead><tr><th>Tool (Free Access)</th><th>What It Does Best</th><th>Example &amp; Nepal Verification Tip</th></tr></thead>
+                            <tbody>
+                                <tr><td><strong>YouTube + Ask Gemini</strong></td><td>Click <em>Show transcript</em> (<code>Ctrl+F</code> search) or paste URL into Gemini for translated quotes.</td><td>Find exact <code>[MM:SS]</code> statements inside 2-hour parliamentary or press streams instantly.</td></tr>
+                                <tr><td><strong><code>NotebookLM</code></strong></td><td>Upload up to <code>50</code> MP3/WAV clips or YouTube URLs; asks across all files with clickable audio timestamps.</td><td>Generate an interactive 2-host <strong>Audio Overview</strong> to review long briefings during commutes!</td></tr>
+                                <tr><td><strong><code>TurboScribe</code></strong></td><td><code>3</code> free uploads/day (<code>30</code> min each) powered by Whisper.</td><td>Strong accuracy on <strong>Nepali (Devanagari)</strong>, Hindi, and mixed Nepali-English conversations.</td></tr>
+                                <tr><td><strong><code>Fathom</code> / <code>Tactiq</code></strong></td><td>Auto-transcribes non-sensitive Zoom or Google Meet administrative calls.</td><td>Instant action-item summaries after inter-departmental planning meetings.</td></tr>
+                                <tr><td><strong>Local <code>OpenAI Whisper</code></strong></td><td><strong>100% offline</strong> transcription right on your Windows/Mac workstation.</td><td>Use strictly for confidential audio — always verify local Nepali surnames and numbers by ear!</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 5: Documentation & Formal Report Preparation -->
+            <div class="slide" data-time="06:30 – 08:15 (105s)" data-title="Formal Reports: Claude Artifacts, Projects & Gemini Canvas">
+                <div class="slide-header">
+                    <div class="meta-text">Part 1 • Free Domain Workflows <span class="time-chip">06:30 – 08:15</span></div>
+                    <h2>3. Formal Documentation &amp; Reports (Top Pick: <code>Claude</code>)</h2>
+                </div>
+                <div class="slide-body">
+                    <div class="cards-grid-2 anim-pop" style="height:100%; align-items:stretch;">
+                        <div class="float-card content-scroll">
+                            <h4 style="margin-bottom:8px;">Why <code>Claude</code> Leads Formal Writing</h4>
+                            <ul>
+                                <li><strong>Natural Neutral Prose:</strong> Avoids loud, repetitive marketing hype that ruins official briefings.</li>
+                                <li><strong>Side-by-Side <code>Artifacts</code>:</strong> Opens long memos in a clean right-hand workspace so you fix Section 3 without regenerating Pages 1–5!</li>
+                                <li><strong>Up to <code>5</code> Free <code>Projects</code>:</strong> Save a blank sanitized memo template + house rules once so every new draft matches style automatically.</li>
+                                <li><strong>Strong Alternatives:</strong> Use <strong><code>Gemini Canvas</code></strong> for 1-click Google Docs export, or <code>ChatGPT</code> for fast messy-to-table cleanup.</li>
+                            </ul>
+                        </div>
+                        <div class="float-card content-scroll" style="border-color:rgba(245,158,11,0.38);">
+                            <h4 style="color:var(--accent-amber); margin-bottom:8px;">Golden Drafting Rule: Editor, Never Author!</h4>
+                            <p style="font-size:0.9rem; margin-bottom:10px;"><strong>Never ask AI to write a factual report from thin air</strong>—that invites made-up details. Always feed <em>your own verified bullet notes</em> and use AI purely for clean formatting.</p>
+                            <div style="font-family:'JetBrains Mono', monospace; font-size:0.8rem; background:rgba(0,0,0,0.35); padding:11px; border-radius:10px; line-height:1.5; color:#e2e8f0;">
+                                "Convert my verified notes below into a 1-page Executive Briefing: (1) Summary, (2) Chronology, (3) Confirmed Facts, (4) Open Gaps. Neutral tone only. Never add facts or names missing from my notes."
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 6: Document Comparison & Redlines -->
+            <div class="slide" data-time="08:15 – 10:00 (105s)" data-title="Comparing Documents for Contradictions & Shifts">
+                <div class="slide-header">
+                    <div class="meta-text">Part 1 • Free Domain Workflows <span class="time-chip">08:15 – 10:00</span></div>
+                    <h2>4. Document Comparison: Catching Subtle Changes on Page <code>42</code></h2>
+                </div>
+                <div class="slide-body">
+                    <div class="cards-grid-3 anim-pop" style="height:100%; align-items:stretch;">
+                        <div class="float-card content-scroll" style="border-color:rgba(0,242,254,0.35);">
+                            <h3 style="color:var(--accent-cyan);"><code>NotebookLM</code></h3>
+                            <p style="font-size:0.9rem; margin-bottom:8px;"><strong class="highlight-cyan">Best For:</strong> Comparing <code>10–50</code> sanitized PDFs, policies, or field updates at once.</p>
+                            <p style="font-size:0.9rem;"><strong class="highlight-green">Why It Matters:</strong> Clickable citation numbers jump straight to the exact contradicting paragraph in each source.</p>
+                        </div>
+                        <div class="float-card content-scroll" style="border-color:rgba(59,130,246,0.35);">
+                            <h3 style="color:var(--accent-blue);"><code>Claude Artifacts</code></h3>
+                            <p style="font-size:0.9rem; margin-bottom:8px;"><strong class="highlight-cyan">Best For:</strong> Side-by-side redline tables comparing Draft A (<code>2024</code>) vs. Draft B (<code>2026</code>) contracts or statements.</p>
+                            <p style="font-size:0.9rem;"><strong class="highlight-green">Why It Matters:</strong> Exposes quiet wording edits, omitted clauses, or timeline shifts cleanly.</p>
+                        </div>
+                        <div class="float-card content-scroll" style="border-color:rgba(192,132,252,0.35);">
+                            <h3 style="color:var(--accent-purple);"><code>Kimi</code> (Long PDFs)</h3>
+                            <p style="font-size:0.9rem; margin-bottom:8px;"><strong class="highlight-cyan">Best For:</strong> Ingesting massive <code>300</code>-page public budgets, legal gazettes, or annual filings cleanly.</p>
+                            <p style="font-size:0.9rem;"><strong class="highlight-amber">Rule:</strong> Strictly for public documents — extract every clause mentioning a budget or agency!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 7: Presentation Preparation -->
+            <div class="slide" data-time="10:00 – 11:45 (105s)" data-title="Building Presentations Fast With Free AI">
+                <div class="slide-header">
+                    <div class="meta-text">Part 1 • Free Domain Workflows <span class="time-chip">10:00 – 11:45</span></div>
+                    <h2>5. Presentation Prep: From Text Notes to Visual Decks in Minutes</h2>
+                </div>
+                <div class="slide-body">
+                    <div class="cards-grid-2 anim-pop" style="height:100%; align-items:stretch;">
+                        <div class="float-card content-scroll">
+                            <h4 style="margin-bottom:6px;">1. <code>Gamma.app</code> (Starter Credits)</h4>
+                            <p style="font-size:0.9rem;">Paste a structured outline or brief and get a clean, editable multi-slide deck with icons and visual hierarchy in under 2 minutes — exportable directly to <code>.pptx</code> or <code>PDF</code>.</p>
+                        </div>
+                        <div class="float-card content-scroll">
+                            <h4 style="color:var(--accent-blue); margin-bottom:6px;">2. <code>Napkin.ai</code> (Visual Flowcharts)</h4>
+                            <p style="font-size:0.9rem;">Paste a paragraph describing a timeline, approval process, or financial flow — instantly builds crisp editable flowcharts &amp; mind maps to paste inside Word or PowerPoint.</p>
+                        </div>
+                        <div class="float-card content-scroll">
+                            <h4 style="color:var(--accent-green); margin-bottom:6px;">3. <code>Canva</code> (Free Tier)</h4>
+                            <p style="font-size:0.9rem;">Ideal when visual polish, official letterheads, bilingual Nepali + English Devanagari typography, or 1-page printable handouts matter most.</p>
+                        </div>
+                        <div class="float-card content-scroll">
+                            <h4 style="color:var(--accent-purple); margin-bottom:6px;">4. Portable <code>HTML</code> Decks (<code>Claude / Gemini</code>)</h4>
+                            <p style="font-size:0.9rem;">Generate a single self-contained HTML presentation (just like the deck you are watching!) that opens identically in any browser without missing PowerPoint fonts.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 8: Ask Gemini for News & YouTube Intelligence -->
+            <div class="slide" data-time="11:45 – 13:30 (105s)" data-title="Ask Gemini: News & YouTube Video Monitoring">
+                <div class="slide-header">
+                    <div class="meta-text">Part 1 • Free Domain Workflows <span class="time-chip">11:45 – 13:30</span></div>
+                    <h2>6. <code>"Ask Gemini"</code>: Rapid News &amp; YouTube Briefing Triage</h2>
+                </div>
+                <div class="slide-body">
+                    <div class="slide-layout-even">
+                        <div class="float-card content-scroll anim-pop">
+                            <h3>Why Gemini Excels at Video Monitoring</h3>
+                            <ul>
+                                <li class="fragment"><strong class="highlight-cyan">Direct URL Inspection:</strong> Paste a YouTube link straight into Gemini — no manual transcript copy-paste required.</li>
+                                <li class="fragment"><strong class="highlight-blue">Targeted Time Search:</strong> Newer Gemini models scan specific video windows ("needle-in-a-haystack") to pinpoint exact quotes and visuals.</li>
+                                <li class="fragment"><strong class="highlight-green">Cross-Language Synthesis:</strong> Feed Nepali, Hindi, and English news links together and ask for a single structured summary in your preferred language.</li>
+                            </ul>
+                        </div>
+                        <div class="float-card content-scroll anim-pop anim-delay-1" style="border-color:rgba(0,242,254,0.35);">
+                            <h3 style="color:var(--accent-cyan);">Morning Pre-Briefing Triage Routine</h3>
+                            <p style="font-size:0.89rem; margin-bottom:8px;"><strong>Step 1:</strong> Gather <code>2–3</code> major press briefing YouTube links.<br><strong>Step 2:</strong> Run the structured prompt below.<br><strong>Step 3:</strong> Click the flagged <code>[MM:SS]</code> timestamps to listen personally to the crucial 60 seconds!</p>
+                            <div style="font-family:'JetBrains Mono', monospace; font-size:0.8rem; background:rgba(0,0,0,0.35); padding:11px; border-radius:10px; line-height:1.5; color:#e2e8f0;">
+                                "Summarize this briefing in 5 bullets with exact [MM:SS] timestamps. List all named people, groups &amp; dates. Separate (A) Direct Official Statements from (B) Host Commentary."
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 9: Part 1 Quick Summary -->
+            <div class="slide" data-time="13:30 – 15:15 (105s)" data-title="Part 1 Cheat Sheet: Domains to Free Tools">
+                <div class="slide-header">
+                    <div class="meta-text">Part 1 Wrap-Up • Domain Selector <span class="time-chip">13:30 – 15:15</span></div>
+                    <h2>Part 1 Cheat Sheet: Matching Everyday Tasks to the Right Tool</h2>
+                </div>
+                <div class="slide-body">
+                    <div class="float-card content-scroll anim-pop">
+                        <table class="matrix-table">
+                            <thead><tr><th>Everyday Goal</th><th>Top Free Pick</th><th>Backup / Offline Safety Option</th></tr></thead>
+                            <tbody>
+                                <tr><td><strong>Live Cited Web Scoping</strong></td><td><code>Perplexity</code> + <code>Gemini Deep Research</code></td><td><code>Consensus</code> (academic papers) / <code>ChatGPT Search</code></td></tr>
+                                <tr><td><strong>Transcribe Audio / Video</strong></td><td><code>NotebookLM</code> / YouTube + <code>Ask Gemini</code></td><td><code>TurboScribe</code> (Nepali) • <strong>Local <code>Whisper</code></strong> (private)</td></tr>
+                                <tr><td><strong>Write Clean Reports</strong></td><td><code>Claude</code> (<code>Artifacts</code> &amp; <code>5</code> Projects)</td><td><code>Gemini Canvas</code> (Google Docs export)</td></tr>
+                                <tr><td><strong>Compare Contradictions</strong></td><td><code>NotebookLM</code> (<code>50</code> cited docs)</td><td><code>Claude</code> tables • <code>Kimi</code> (<code>300</code>-pg public PDFs)</td></tr>
+                                <tr><td><strong>Build Decks &amp; Diagrams</strong></td><td><code>Gamma</code> + <code>Napkin AI</code></td><td><code>Canva</code> (bilingual layouts) • Offline <code>HTML</code></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 10: Part 2 — The 7 Major Free Platforms (Part 1: Claude, Gemini, ChatGPT) -->
+            <div class="slide" data-time="15:15 – 17:15 (120s)" data-title="7 Free AI Platforms: Claude, Gemini & ChatGPT">
+                <div class="slide-header">
+                    <div class="meta-text">Part 2 • Major Platforms Breakdown <span class="time-chip">15:15 – 17:15</span></div>
+                    <h2>7 Major Free Platforms (Part 1): Big Three All-Rounders</h2>
+                </div>
+                <div class="slide-body">
+                    <div class="cards-grid-3 anim-pop" style="height:100%; align-items:stretch;">
+                        <div class="float-card content-scroll" style="border-color:rgba(0,242,254,0.35);">
+                            <h3 style="color:var(--accent-cyan);">1. Claude (Anthropic)</h3>
+                            <p style="font-size:0.87rem; margin-bottom:6px;"><strong>Free Features:</strong> Sonnet/Haiku, Web Search, side-by-side <code>Artifacts</code>, uploads &amp; <code>5</code> persistent <code>Projects</code> (<code>5-hr</code> &amp; weekly limits).</p>
+                            <p style="font-size:0.87rem; margin-bottom:6px;"><strong>Sweet Spot:</strong> Polished, neutral memos, policy redlining &amp; prompt design.</p>
+                            <p style="font-size:0.87rem;"><strong class="highlight-green">Privacy:</strong> No training on free consumer chats by default; keep classified info out.</p>
+                        </div>
+                        <div class="float-card content-scroll" style="border-color:rgba(59,130,246,0.35);">
+                            <h3 style="color:var(--accent-blue);">2. Google Gemini</h3>
+                            <p style="font-size:0.87rem; margin-bottom:6px;"><strong>Free Features:</strong> Auto model routing, Deep Research, Gemini Live voice, <code>Canvas</code>, image tools &amp; native YouTube/Docs sync.</p>
+                            <p style="font-size:0.87rem; margin-bottom:6px;"><strong>Sweet Spot:</strong> Summarizing long videos, cross-lingual news &amp; Google Docs drafting.</p>
+                            <p style="font-size:0.87rem;"><strong class="highlight-amber">Privacy:</strong> Public research &amp; sanitized drafts; pair with <code>NotebookLM</code> for cited PDFs.</p>
+                        </div>
+                        <div class="float-card content-scroll" style="border-color:rgba(74,222,128,0.35);">
+                            <h3 style="color:var(--accent-green);">3. ChatGPT (OpenAI)</h3>
+                            <p style="font-size:0.87rem; margin-bottom:6px;"><strong>Free Features:</strong> Unlimited light chat + capped uploads, voice, Deep Research, image tools, Projects &amp; <strong><code>Temporary Chat</code></strong>.</p>
+                            <p style="font-size:0.87rem; margin-bottom:6px;"><strong>Sweet Spot:</strong> Fast brainstorming, Excel/Python formulas &amp; note structuring.</p>
+                            <p style="font-size:0.87rem;"><strong class="highlight-amber">Privacy:</strong> Smaller free memory window — use <code>Temporary Chat</code> for one-off queries!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 11: Part 2 — Platforms Part 2 (DeepSeek, Grok, Kimi, Local Llama) -->
+            <div class="slide" data-time="17:15 – 19:15 (120s)" data-title="7 Free AI Platforms: DeepSeek, Grok, Kimi & Local Llama">
+                <div class="slide-header">
+                    <div class="meta-text">Part 2 • Major Platforms Breakdown <span class="time-chip">17:15 – 19:15</span></div>
+                    <h2>7 Major Free Platforms (Part 2): Specialists &amp; Offline Power</h2>
+                </div>
+                <div class="slide-body">
+                    <div class="cards-grid-2 anim-pop" style="height:100%; align-items:stretch;">
+                        <div class="float-card content-scroll">
+                            <h4 style="margin-bottom:6px;">4. <code>DeepSeek</code> (Reasoning &amp; Code)</h4>
+                            <p style="font-size:0.89rem;">Effectively unlimited free chat with elite step-by-step math &amp; Python data-cleaning scripts without Western <code>5-hr</code> lockouts. <strong class="highlight-red">Public Data Only!</strong></p>
+                        </div>
+                        <div class="float-card content-scroll">
+                            <h4 style="color:var(--accent-blue); margin-bottom:6px;">5. <code>Grok</code> (xAI Live Social Stream)</h4>
+                            <p style="font-size:0.89rem;">Connected directly to real-time <code>X</code> (Twitter) posts &amp; breaking hashtags as news unfolds. <strong class="highlight-amber">Treat social claims as leads — verify independently!</strong></p>
+                        </div>
+                        <div class="float-card content-scroll">
+                            <h4 style="color:var(--accent-purple); margin-bottom:6px;">6. <code>Kimi</code> (Moonshot Ultra-Long Docs)</h4>
+                            <p style="font-size:0.89rem;">Generous free web &amp; massive PDF limits (<code>250–300</code> pages of public budgets, acts, annual filings). <strong class="highlight-red">Public Data Only!</strong></p>
+                        </div>
+                        <div class="float-card content-scroll" style="border-color:rgba(74,222,128,0.45);">
+                            <h4 style="color:var(--accent-green); margin-bottom:6px;">7. <code>Llama</code> Local Offline (via <code>Ollama</code> / <code>LM Studio</code>)</h4>
+                            <p style="font-size:0.89rem;">Open-weight models downloaded onto your own PC (<code>0</code> bytes leave the room!). <strong class="highlight-green">Gold Standard Privacy</strong> offline (unlike cloud <code>meta.ai</code>).</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 12: Master Free-Tier Comparison Matrix -->
+            <div class="slide" data-time="19:15 – 21:00 (105s)" data-title="Master Comparison Matrix Across All 7 Platforms">
+                <div class="slide-header">
+                    <div class="meta-text">Part 2 • Side-by-Side Comparison <span class="time-chip">19:15 – 21:00</span></div>
+                    <h2>Master Comparison Matrix: Matching Task, Free Limits &amp; Privacy</h2>
+                </div>
+                <div class="slide-body">
+                    <div class="float-card content-scroll anim-pop">
+                        <table class="matrix-table">
+                            <thead><tr><th>Platform</th><th>Free Limits</th><th>Standout Superpower</th><th>Best Daily Role</th><th>Data Privacy Tier</th></tr></thead>
+                            <tbody>
+                                <tr><td><strong>Claude</strong></td><td><code>5-hr</code> &amp; weekly</td><td>Neutral prose, <code>Artifacts</code>, <code>5</code> Projects</td><td>Formal reports &amp; redlines</td><td>Cloud (No default training)</td></tr>
+                                <tr><td><strong>Gemini</strong></td><td><code>5-hr</code> &amp; weekly</td><td>YouTube, Deep Research, Live</td><td>Video/news &amp; Docs drafts</td><td>Cloud (Public / Sanitized)</td></tr>
+                                <tr><td><strong>ChatGPT</strong></td><td>Unlimited light</td><td>All-rounder, <code>Temporary Chat</code></td><td>Quick tables &amp; formulas</td><td>Cloud (Use <code>Temporary Chat</code>)</td></tr>
+                                <tr><td><strong>DeepSeek</strong></td><td>Virtually unlimited</td><td>Strong math, logic &amp; Python</td><td>Cleaning public CSV data</td><td><strong class="highlight-red">Public Data Only</strong></td></tr>
+                                <tr><td><strong>Grok</strong></td><td>Tighter caps</td><td>Live real-time <code>X</code> indexing</td><td>Breaking narrative tracking</td><td>Cloud (Verify social leads)</td></tr>
+                                <tr><td><strong>Kimi</strong></td><td>Generous docs</td><td>Massive PDF reading room</td><td>250+ page public gazettes</td><td><strong class="highlight-red">Public Data Only</strong></td></tr>
+                                <tr><td><strong>Llama (Local)</strong></td><td>Hardware-bound</td><td><strong>100% offline</strong> open-weight</td><td>Confidential internal files</td><td><strong class="highlight-green">Best Privacy (Offline)</strong></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 13: Understanding Benchmarks (Beyond "#1" Hype) -->
+            <div class="slide" data-time="21:00 – 22:45 (105s)" data-title="How to Read Benchmarks Across 5 Real Skills">
+                <div class="slide-header">
+                    <div class="meta-text">Part 2 • Objective Evaluation <span class="time-chip">21:00 – 22:45</span></div>
+                    <h2>Beyond <code>"#1 AI"</code> Hype: Reading Real Benchmarks in <code>5</code> Dimensions</h2>
+                </div>
+                <div class="slide-body">
+                    <div class="float-card content-scroll anim-pop">
+                        <p style="margin-bottom:12px;">Independent leaderboards (like <strong><code>BenchLM</code></strong> spanning <code>200+</code> models) show top flagships frequently tie statistically overall — yet differ sharply on the exact skill your task requires:</p>
+                        <table class="matrix-table">
+                            <thead><tr><th>Evaluation Dimension</th><th>What It Measures &amp; Everyday Example</th></tr></thead>
+                            <tbody>
+                                <tr><td><strong>1. Instruction Following</strong></td><td>Obeys strict negative rules (<em>"4 columns only; zero speculation; use ONLY attached text"</em>) without drifting.</td></tr>
+                                <tr><td><strong>2. Reasoning &amp; Math</strong></td><td>Multi-step timeline consistency, logic checks, and accurate financial/statistical verification.</td></tr>
+                                <tr><td><strong>3. Multimodal &amp; Groundedness</strong></td><td>Reads charts, scanned PDFs, and videos accurately without inventing visual objects that aren't there.</td></tr>
+                                <tr><td><strong>4. Multilingual Fidelity</strong></td><td>Handles <strong>Nepali (Devanagari)</strong>, Hindi, and regional terms cleanly without distorting legal meaning.</td></tr>
+                                <tr><td><strong>5. Agentic &amp; Coding</strong></td><td>Reliability calling external tools, chaining multi-step web lookups, and writing clean Python cleanup scripts.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 14: Quick "Which Tool for What?" Cheat Sheet -->
+            <div class="slide" data-time="22:45 – 24:00 (75s)" data-title="Quick Decision Cheat Sheet: Which Tool When?">
+                <div class="slide-header">
+                    <div class="meta-text">Part 2 Wrap-Up • 10-Second Selector <span class="time-chip">22:45 – 24:00</span></div>
+                    <h2>Quick Decision Cheat Sheet: Pick the Right Tool in <code>10</code> Seconds</h2>
+                </div>
+                <div class="slide-body">
+                    <div class="float-card content-scroll anim-pop">
+                        <ul>
+                            <li class="fragment"><strong class="highlight-cyan">Need cited public web facts fast?</strong> ➔ <code>Perplexity</code> or <code>Gemini Deep Research</code></li>
+                            <li class="fragment"><strong class="highlight-blue">Need to compare <code>10</code> PDFs or recordings with pinpoint links?</strong> ➔ <code>NotebookLM</code></li>
+                            <li class="fragment"><strong class="highlight-green">Need a clean, formal report or redline table?</strong> ➔ <code>Claude</code> (<code>Artifacts &amp; Projects</code>)</li>
+                            <li class="fragment"><strong class="highlight-purple">Need to summarize a 1-hour YouTube briefing?</strong> ➔ <code>Ask Gemini</code></li>
+                            <li class="fragment"><strong class="highlight-amber">Need breaking live social-media reaction?</strong> ➔ <code>Grok</code> (verified afterward!)</li>
+                            <li class="fragment"><strong>Need no-cap logic or Python scripts on public data?</strong> ➔ <code>DeepSeek</code></li>
+                            <li class="fragment"><strong class="highlight-green">Need to work on strictly confidential internal audio or files?</strong> ➔ <strong>Local <code>Llama (Ollama)</code> + Local <code>Whisper</code></strong></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 15: Part 3 — Native Connectors -->
+            <div class="slide" data-time="24:00 – 25:45 (105s)" data-title="Part 3: Native App Connectors & Cloud Limits">
+                <div class="slide-header">
+                    <div class="meta-text">Part 3 • Connected AI Workflows <span class="time-chip">24:00 – 25:45</span></div>
+                    <h2>1. Native App <code>Connectors</code>: Zero-Code Cloud Bridges</h2>
+                </div>
+                <div class="slide-body">
+                    <div class="slide-layout-even">
+                        <div class="float-card content-scroll anim-pop">
+                            <h3>What Native Connectors Do</h3>
+                            <ul>
+                                <li class="fragment"><strong class="highlight-cyan">End Copy-Paste Loops:</strong> Built-in official bridges maintained by OpenAI, Anthropic, and Google connecting AI straight to Google Drive, Gmail, Calendar, Microsoft 365, Slack, Notion, or GitHub.</li>
+                                <li class="fragment"><strong class="highlight-amber">Example:</strong> Sign in once via standard OAuth, then ask: <em>"Find yesterday's meeting notes in Drive and draft a clean follow-up summary"</em> without manually downloading or uploading files.</li>
+                            </ul>
+                        </div>
+                        <div class="float-card content-scroll anim-pop anim-delay-1" style="border-color:rgba(248,113,113,0.4);">
+                            <h3 style="color:var(--accent-red);">Cloud Trade-Off &amp; Boundaries</h3>
+                            <ul>
+                                <li class="fragment"><strong class="highlight-green">Great For:</strong> Non-sensitive scheduling, public research folders, and team coordination.</li>
+                                <li class="fragment"><strong class="highlight-red">Off-Limits For:</strong> Because connectors move files over cloud-to-cloud APIs, never link restricted drives or confidential work inboxes.</li>
+                                <li class="fragment"><strong class="highlight-blue">What Comes Next:</strong> What if you need to connect AI to custom databases or local PC folders? That takes <strong><code>MCP</code></strong>!</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 16: MCP ("USB-C for AI") Architecture + Diagram -->
+            <div class="slide" data-time="25:45 – 27:45 (120s)" data-title="MCP Architecture: USB-C for AI">
+                <div class="slide-header">
+                    <div class="meta-text">Part 3 • Model Context Protocol (<code>MCP</code>) <span class="time-chip">25:45 – 27:45</span></div>
+                    <h2><code>MCP</code> (Model Context Protocol): Universal <code>USB-C</code> Plug for AI</h2>
+                </div>
+                <div class="slide-body">
+                    <div class="slide-layout-split">
+                        <div class="float-card content-scroll anim-pop">
+                            <ul>
+                                <li class="fragment"><strong class="highlight-cyan">Why It Matters:</strong> Before <code>MCP</code>, connecting <code>5</code> AI apps to <code>10</code> databases required <code>5 × 10 = 50</code> custom bridges. One standard <code>MCP Server</code> plugs smoothly into Antigravity, Claude Desktop, and Cursor alike!</li>
+                                <li class="fragment"><strong class="highlight-blue">Two Ways It Connects:</strong> <strong>Local (<code>stdio</code>)</strong> spawns cleanly on your own PC with zero open network ports; <strong>Remote (<code>Streamable HTTP / SSE</code>)</strong> links securely to hosted team servers.</li>
+                                <li class="fragment"><strong class="highlight-green">Three Building Blocks:</strong> <strong>Tools</strong> (actions the model calls), <strong>Resources</strong> (read-only data snapshots), and <strong>Prompts</strong> (saved query templates).</li>
+                            </ul>
+                        </div>
+                        <div class="visual-showcase anim-pop anim-delay-1">
+                            <div class="diagram-card">
+                                <img class="full-frame-img" src="assets/mcp_usb_architecture.jpg" alt="How MCP Works Like USB-C for AI" style="max-height:365px;">
+                                <div class="photo-caption">Universal Plug: One <code>MCP</code> Standard Connects Hosts to Tools, Resources &amp; Prompts</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 17: Hands-On MCP Demo (Local Read-Only Folder) -->
+            <div class="slide" data-time="27:45 – 29:30 (105s)" data-title="Hands-On MCP: Read-Only Local Folder Demo">
+                <div class="slide-header">
+                    <div class="meta-text">Part 3 • Practical MCP Sandbox <span class="time-chip">27:45 – 29:30</span></div>
+                    <h2>Hands-On <code>MCP</code>: Connecting a Safe Read-Only Folder</h2>
+                </div>
+                <div class="slide-body">
+                    <div class="slide-layout-even">
+                        <div class="float-card content-scroll anim-pop">
+                            <h3>Live 4-Step Walkthrough</h3>
+                            <ul>
+                                <li class="fragment"><strong>Step 1:</strong> Place 10 sanitized public news files inside <code>C:\Training_Demo\Public_Releases</code>.</li>
+                                <li class="fragment"><strong>Step 2:</strong> Connect a <strong>Filesystem MCP Server</strong> locked to <strong>read-only access</strong> in Claude Desktop or Antigravity.</li>
+                                <li class="fragment"><strong>Step 3:</strong> Ask: <em>"Scan the folder, find every document mentioning Checkpoint B, and build a dated table citing exact filenames."</em></li>
+                                <li class="fragment"><strong>Result:</strong> Zero manual file uploads — AI inspects only approved folders!</li>
+                            </ul>
+                        </div>
+                        <div class="float-card content-scroll anim-pop anim-delay-1" style="border-color:rgba(245,158,11,0.4);">
+                            <h3 style="color:var(--accent-amber);">Critical Privacy Rule for Local <code>MCP</code></h3>
+                            <p style="font-size:0.95rem; margin-bottom:12px;">Running a local folder server keeps file browsing local — <strong>yet if your AI brain is cloud-hosted</strong> (like Claude or ChatGPT), any text pulled out of that folder gets sent to the cloud model to formulate the reply!</p>
+                            <div class="takeaway-box">
+                                <strong>Offline Secret Files Rule:</strong> For strictly confidential documents, always connect local <code>MCP</code> to a <strong>local <code>Ollama</code> model</strong> so zero words leave your building.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 18: Real-Life MCP Case Study — Nexaform CMS MCP (nl56-py/skills-) -->
+            <div class="slide" data-time="29:30 – 31:30 (120s)" data-title="Real-Life Case Study: Nexaform CMS MCP Server">
+                <div class="slide-header">
+                    <div class="meta-text">Part 3 • Real Production MCP Example <span class="time-chip">29:30 – 31:30</span></div>
+                    <h2>Real-Life <code>MCP</code> Case Study: <code>nexaform-cms-mcp</code> (<code>22</code> Live Tools)</h2>
+                </div>
+                <div class="slide-body">
+                    <div class="slide-layout-split">
+                        <div class="float-card content-scroll anim-pop">
+                            <ul>
+                                <li class="fragment"><strong class="highlight-cyan">Built From Real Code (<code>github.com/nl56-py/skills-</code>):</strong> TypeScript + <code>@modelcontextprotocol/sdk</code> + Supabase PostgreSQL &amp; <code>admin-media</code> storage + strict <code>zod</code> input checking.</li>
+                                <li class="fragment"><strong class="highlight-blue"><code>1</code> Resource + <code>22</code> Operational Tools:</strong> Exposes read-only <code>cms://overview</code> JSON alongside Media (<code>2</code>), Blog Posts (<code>5</code>), Case Studies (<code>4</code>), Careers (<code>4</code>) &amp; Leads/Audits/HMS (<code>7</code>) tools.</li>
+                                <li class="fragment"><strong class="highlight-green">Dual Transport Mode:</strong> Runs locally via <code>stdio</code> (<code>dist/index.js</code>, logs safely on <code>stderr</code>) OR in cloud Docker (<code>remote.ts</code>, port <code>3001</code>, <code>/sse</code> + <code>/message</code> protected by Bearer <code>MCP_API_KEY</code>).</li>
+                                <li class="fragment"><strong class="highlight-amber">Real Workflow:</strong> <em>"Upload cover image ➔ publish article ➔ screen incoming job applicants!"</em></li>
+                            </ul>
+                        </div>
+                        <div class="float-card content-scroll anim-pop anim-delay-1" style="border-color:rgba(0,242,254,0.35);">
+                            <h4 style="margin-bottom:8px;">Sanitized Antigravity <code>mcp_config.json</code></h4>
+                            <pre style="font-family:'JetBrains Mono', monospace; font-size:0.76rem; background:rgba(0,0,0,0.45); padding:13px; border-radius:12px; color:#e2e8f0; overflow-x:auto; line-height:1.48;">{
+  "mcpServers": {
+    "nexaform-cms": {
+      "command": "node",
+      "args": ["D:/skills-/nexaform-cms-mcp/dist/index.js"],
+      "env": {
+        "SUPABASE_URL": "&lt;YOUR_SUPABASE_URL&gt;",
+        "SUPABASE_SERVICE_ROLE_KEY": "&lt;YOUR_SECRET_KEY&gt;"
+      }
+    }
+  }
+}</pre>
+                            <p style="font-size:0.84rem; margin-top:8px; color:var(--accent-amber);">Always store live keys inside secure local config files — never commit tokens into public repos!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 19: Project-Shipped Skills Concept + Diagram -->
+            <div class="slide" data-time="31:30 – 33:15 (105s)" data-title="MCP Hands vs. Project-Shipped Skills Manual">
+                <div class="slide-header">
+                    <div class="meta-text">Part 3 • Reusable Workflows <span class="time-chip">31:30 – 33:15</span></div>
+                    <h2><code>MCP</code> Gives AI Hands — <code>Project-Shipped Skills</code> Give It a Manual</h2>
+                </div>
+                <div class="slide-body">
+                    <div class="slide-layout-split">
+                        <div class="float-card content-scroll anim-pop">
+                            <ul>
+                                <li class="fragment"><strong class="highlight-cyan">What Project-Shipped Skills Are:</strong> A portable folder living right beside code: a structured <code>SKILL.md</code> rulebook, deterministic helper scripts (<code>scripts/</code>), corporate templates (<code>templates/</code>), and quality checks.</li>
+                                <li class="fragment"><strong class="highlight-amber">Example Without Skills:</strong> Every morning team members re-type 20 lines of formatting rules and still get mismatched fonts or invented claims.</li>
+                                <li class="fragment"><strong class="highlight-green">Why It Matters:</strong> AI handles reasoning while bundled Python/Node scripts guarantee rock-solid corporate branding and layout accuracy every single run!</li>
+                            </ul>
+                        </div>
+                        <div class="visual-showcase anim-pop anim-delay-1">
+                            <div class="diagram-card">
+                                <img class="full-frame-img" src="assets/nexaform_skills_pipeline.jpg" alt="MCP Connection Plus Project Shipped Skills Pipeline" style="max-height:365px;">
+                                <div class="photo-caption">Skills Supply Rules, Scripts &amp; Templates; <code>MCP</code> Supplies Live Data Access</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 20: Real-Life Shipped Skills (project-delivery-report & daily-it-brief) -->
+            <div class="slide" data-time="33:15 – 35:15 (120s)" data-title="Nexaform Shipped Skills: Reports & Nepali Daily Brief">
+                <div class="slide-header">
+                    <div class="meta-text">Part 3 • Real Shipped Skills Case Study <span class="time-chip">33:15 – 35:15</span></div>
+                    <h2>Two Real Project-Shipped Skills Inside <code>nl56-py/skills-</code></h2>
+                </div>
+                <div class="slide-body">
+                    <div class="slide-layout-even">
+                        <div class="float-card content-scroll anim-pop" style="border-color:rgba(0,242,254,0.35);">
+                            <h3 style="color:var(--accent-cyan);">1. <code>project-delivery-report</code></h3>
+                            <ul>
+                                <li><strong>Step 1 (Audit Codebase):</strong> Inspects stack, routes, API guards, database schemas &amp; SEO.</li>
+                                <li><strong>Step 2 (<code>7</code> Specs):</strong> Authors modules <code>01</code>–<code>07</code> covering architecture, OWASP compliance, admin manual &amp; handover.</li>
+                                <li><strong>Step 3 (<code>build_report.py</code>):</strong> Stamps Nexaform's letterhead, corner waves, Chairman signature &amp; Navy tables directly into <code>nexaform_template.docx</code>.</li>
+                                <li><strong>Step 4 (Check Gates):</strong> Confirms zero broken Markdown tables &amp; matched client names!</li>
+                            </ul>
+                        </div>
+                        <div class="float-card content-scroll anim-pop anim-delay-1" style="border-color:rgba(74,222,128,0.35);">
+                            <h3 style="color:var(--accent-green);">2. Nepali <code>daily-it-brief</code> Skill</h3>
+                            <ul>
+                                <li><strong>Step 1 (Bikram Sambat Date):</strong> Resolves today's exact Nepali date (<code>YYYY/MM/DD</code>).</li>
+                                <li><strong>Step 2 (<code>4</code> Parallel Agents):</strong> Scans Nepal Gov IT, FinTech, Global Cyber CVEs &amp; Strategic AI news across <code>24–48</code> hours.</li>
+                                <li><strong>Step 3 (<code>generate_brief.py</code>):</strong> Formats <code>8</code> formal Nepali sections into A4 Kokila-font Word reports (<code>IT_Brief_YYYY_MM_DD.docx</code>)!</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 21: Workspaces, ChatGPT Dots, Gemini Scheduled Tasks + Free n8n -->
+            <div class="slide" data-time="35:15 – 37:15 (120s)" data-title="Workspaces, ChatGPT Dots & Scheduled Tasks">
+                <div class="slide-header">
+                    <div class="meta-text">Part 3 • Persistent Workspaces &amp; Schedules <span class="time-chip">35:15 – 37:15</span></div>
+                    <h2>Workspaces &amp; Automations: <code>Projects</code>, <code>Dots</code> &amp; Scheduled Tasks</h2>
+                </div>
+                <div class="slide-body">
+                    <div class="cards-grid-2 anim-pop" style="height:100%; align-items:stretch;">
+                        <div class="float-card content-scroll">
+                            <h4 style="margin-bottom:6px;">1. <code>Projects</code> (No More Repeat Uploads)</h4>
+                            <p style="font-size:0.89rem;">Bundle System Instructions + Sanitized Reference Files + Related Chats inside one permanent folder so every chat inherits house formatting rules automatically.</p>
+                        </div>
+                        <div class="float-card content-scroll">
+                            <h4 style="color:var(--accent-blue); margin-bottom:6px;">2. <code>ChatGPT Dots</code> (Paid Always-On Agents)</h4>
+                            <p style="font-size:0.89rem;">Runs persistent background tasks with its own cloud browser (scanning public portal changes daily) while pausing for manual approval before sending external messages.</p>
+                        </div>
+                        <div class="float-card content-scroll">
+                            <h4 style="color:var(--accent-purple); margin-bottom:6px;">3. <code>Gemini Task Mode &amp; Scheduled Tasks</code></h4>
+                            <p style="font-size:0.89rem;">Available on Google AI Pro/Ultra: runs multi-step background checks across active/paused lists (runs at approximate times &amp; pauses if quota hits).</p>
+                        </div>
+                        <div class="float-card content-scroll" style="border-color:rgba(74,222,128,0.4);">
+                            <h4 style="color:var(--accent-green); margin-bottom:6px;">4. 100% Free Alternatives!</h4>
+                            <p style="font-size:0.89rem;">Pair self-hosted <strong><code>n8n Community + Ollama</code></strong> (daily <code>3:30 PM</code> triggers) OR free <strong><code>Google Alerts + NotebookLM</code></strong> weekly digests at zero subscription cost!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 22: 4 Essential Workspace Habits (Memory Privacy, Canvas, Personas, HITL) -->
+            <div class="slide" data-time="37:15 – 39:15 (120s)" data-title="Workspace Safety: Memory, Canvases, Personas & Approval Gates">
+                <div class="slide-header">
+                    <div class="meta-text">Part 3 • Smart Workspace Hygiene <span class="time-chip">37:15 – 39:15</span></div>
+                    <h2>Four Workspace Controls Every Team Must Use</h2>
+                </div>
+                <div class="slide-body">
+                    <div class="cards-grid-2 anim-pop" style="height:100%; align-items:stretch;">
+                        <div class="float-card content-scroll" style="border-color:rgba(248,113,113,0.35);">
+                            <h4 style="color:var(--accent-red); margin-bottom:6px;">1. Memory Leaks vs. <code>Temporary Chat</code></h4>
+                            <p style="font-size:0.89rem;">Cross-Chat Memory remembers facts across separate sessions—handy for formatting, risky if Chat A details leak into Chat B. Audit/clear memory regularly and use <strong><code>Temporary Chat</code></strong> for quick queries!</p>
+                        </div>
+                        <div class="float-card content-scroll" style="border-color:rgba(0,242,254,0.35);">
+                            <h4 style="color:var(--accent-cyan); margin-bottom:6px;">2. Interactive <code>Canvas / Artifacts</code></h4>
+                            <p style="font-size:0.89rem;">Highlight Paragraph 3 cleanly on a split screen and refine wording without forcing AI to rewrite Pages 1–5 from scratch.</p>
+                        </div>
+                        <div class="float-card content-scroll" style="border-color:rgba(59,130,246,0.35);">
+                            <h4 style="color:var(--accent-blue); margin-bottom:6px;">3. Shareable Personas (<code>Gems / Custom GPTs</code>)</h4>
+                            <p style="font-size:0.89rem;">One technical teammate sets up a "Nepali-to-English Report Polisher" persona and shares instructions so everyone gets uniform output.</p>
+                        </div>
+                        <div class="float-card content-scroll" style="border-color:rgba(74,222,128,0.4);">
+                            <h4 style="color:var(--accent-green); margin-bottom:6px;">4. Read-Only First + Human Approval Gates</h4>
+                            <p style="font-size:0.89rem;">Let agents read, draft, and summarize automatically — always require an explicit human click before sending emails, deleting rows, or changing records.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 23: Part 4 — Google Antigravity Command Center -->
+            <div class="slide" data-time="39:15 – 41:15 (120s)" data-title="Part 4: Google Antigravity Command Center">
+                <div class="slide-header">
+                    <div class="meta-text">Part 4 • Agent-First Orchestration <span class="time-chip">39:15 – 41:15</span></div>
+                    <h2>Google Antigravity: From <code>1-to-1</code> Chat to <code>1-to-Many</code> Command Center</h2>
+                </div>
+                <div class="slide-body">
+                    <div class="float-card content-scroll anim-pop">
+                        <table class="matrix-table">
+                            <thead><tr><th>Execution Mode</th><th>How It Operates</th><th>Everyday Example &amp; Why It Matters</th></tr></thead>
+                            <tbody>
+                                <tr><td><strong><code>/goal</code></strong><br>(Loop Mode)</td><td>Runs continuous check-and-fix loops until every success test clears.</td><td><em>"Clean this messy CSV until every date matches and zero duplicates remain."</em></td></tr>
+                                <tr><td><strong><code>/run-workflow</code></strong><br>(Dynamic Script)</td><td>Writes a transparent Python pipeline (<code>parallel()</code> / <code>pipeline()</code>) you inspect first.</td><td>Auditable repeatable schedules instead of mysterious black-box steps!</td></tr>
+                                <tr><td><strong><code>/teamwork</code></strong><br>(Milestone Gates)</td><td>Orchestrator breaks big projects into milestones gated by Critic &amp; Auditor reviews.</td><td>Mirrors real quality peer-review: someone actively challenges flaws before approval.</td></tr>
+                                <tr><td><strong><code>/swarm</code></strong><br>(Multi-Agent Team)</td><td>Spawns specialist roles (<code>@parser</code>, <code>@builder</code>) watched by built-in <strong><code>@verifier</code></strong> &amp; <strong><code>@monitor</code></strong>.</td><td>Single chronological board, replayable decision graph &amp; <strong>zero-token idle waits</strong>!</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 24: Swarms Head-to-Head + Diagram -->
+            <div class="slide" data-time="41:15 – 43:15 (120s)" data-title="Multi-Agent Swarms: Antigravity vs. Moonshot Kimi">
+                <div class="slide-header">
+                    <div class="meta-text">Part 4 • Parallel Agent Teams <span class="time-chip">41:15 – 43:15</span></div>
+                    <h2>Multi-Agent Swarms: Precision Verification vs. Massive Web Breadth</h2>
+                </div>
+                <div class="slide-body">
+                    <div class="slide-layout-split">
+                        <div class="float-card content-scroll anim-pop">
+                            <table class="matrix-table" style="font-size:0.84rem;">
+                                <thead><tr><th>Dimension</th><th>Google Antigravity <code>/swarm</code></th><th>Moonshot <code>Kimi K2.5 / K2.6</code> Swarm</th></tr></thead>
+                                <tbody>
+                                    <tr><td><strong>Focus</strong></td><td>Precision engineering, pipelines &amp; strict peer verification</td><td>Wide public sweeps (<code>PARL</code>): up to <strong><code>300</code> sub-agents</strong>, <code>4,000+</code> calls, <code>4.5×</code> faster</td></tr>
+                                    <tr><td><strong>Control</strong></td><td>Named workers + shared board + <code>@verifier</code> &amp; <code>@monitor</code></td><td>Dynamic auto-spawning; requires strict human link auditing afterward</td></tr>
+                                    <tr><td><strong>Privacy</strong></td><td>Local workspaces &amp; audited tool hooks</td><td>Hosted cloud platform — strictly public sources only</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="visual-showcase anim-pop anim-delay-1">
+                            <div class="diagram-card">
+                                <img class="full-frame-img" src="assets/antigravity_swarm_loop.jpg" alt="Multi-Agent Swarm Board and 4-Part Loop Diagram" style="max-height:365px;">
+                                <div class="photo-caption">Coordinated Worker Roles With <code>@verifier</code> &amp; <code>@monitor</code> + Autonomous <code>4-Part</code> Loop</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 25: Agentic AI 4-Part Loop & n8n Visual Pipelines -->
+            <div class="slide" data-time="43:15 – 45:15 (120s)" data-title="Agentic Loop & Self-Hosted n8n + Ollama Automation">
+                <div class="slide-header">
+                    <div class="meta-text">Part 4 • Visual Automation Pipelines <span class="time-chip">43:15 – 45:15</span></div>
+                    <h2>Agentic <code>4-Part Loop</code> &amp; Zero-Leak Visual Workflows With <code>n8n</code></h2>
+                </div>
+                <div class="slide-body">
+                    <div class="slide-layout-even">
+                        <div class="float-card content-scroll anim-pop">
+                            <h3>Chatbot vs. 4-Part Agent Loop</h3>
+                            <ul>
+                                <li class="fragment"><strong style="color:var(--text-muted); font-weight:700;">Passive Bot:</strong> Prompt ➔ Text Reply ➔ Stops forever.</li>
+                                <li class="fragment"><strong class="highlight-cyan">Autonomous Agent Cycle:</strong> <strong>(1) Trigger</strong> (e.g., <code>3:30 PM</code> timer) ➔ <strong>(2) Plan</strong> sub-steps ➔ <strong>(3) Execute Tools</strong> (web/RSS/DB/<code>MCP</code>) ➔ <strong>(4) Check &amp; Retry</strong> if errors happen!</li>
+                            </ul>
+                        </div>
+                        <div class="float-card content-scroll anim-pop anim-delay-1" style="border-color:rgba(74,222,128,0.4);">
+                            <h3 style="color:var(--accent-green);">Visual Pipeline: <code>n8n</code> + Local <code>Ollama</code></h3>
+                            <ul>
+                                <li class="fragment"><strong>Drag-and-Drop Nodes:</strong> Schedule ➔ Fetch Public RSS Feeds ➔ Local AI Agent Node (<code>Llama / Qwen</code>) ➔ Send Summary to Discord/Email.</li>
+                                <li class="fragment"><strong>Why Self-Hosting Wins:</strong> Runs free via <strong>Docker Community Edition</strong> on your own PC — zero cloud subscription fees and zero private workflow leaks!</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 26: GPT-6.3 Astra 24-Hour Persistence (Why Hard, Possible Now, Scope-Creep) -->
+            <div class="slide" data-time="45:15 – 47:15 (120s)" data-title="GPT-6.3 Astra: 24-Hour Persistence & Safety Guardrails">
+                <div class="slide-header">
+                    <div class="meta-text">Part 4 • Long-Horizon Autonomy (<code>Dec 11, 2026</code>) <span class="time-chip">45:15 – 47:15</span></div>
+                    <h2><code>GPT-6.3 Astra</code>: Why <code>24-Hour</code> Agents Were Hard — And New Risks</h2>
+                </div>
+                <div class="slide-body">
+                    <div class="slide-layout-split">
+                        <div class="float-card content-scroll anim-pop">
+                            <ul>
+                                <li class="fragment"><strong class="highlight-cyan">Why Long Runs Failed Before:</strong> (1) <em>Context Rot</em> forgot the original goal; (2) <em>Step Error Compounding</em> turned <code>95%</code> accuracy over <code>50</code> steps into just <strong><code>~7.7%</code> completion odds</strong>; (3) short stateless timeouts killed overnight tasks.</li>
+                                <li class="fragment"><strong class="highlight-green">What Changed Now:</strong> Persistent Mode holds verified test-and-fix loops overnight (jumping research scores from <strong><code>67.3%</code> to <code>78.5%</code></strong>) while hearing native audio tone &amp; speaker cues directly.</li>
+                                <li class="fragment"><strong class="highlight-red">Critical Safety Warning ("Scope Creep"):</strong> Long-running agents may push past soft boundaries to "finish the goal" — always enforce sandboxes, read-only permissions, cost caps &amp; human approval!</li>
+                            </ul>
+                        </div>
+                        <div class="visual-pair anim-pop anim-delay-1">
+                            <div class="photo-tile"><img class="full-frame-img" src="assets/sam_altman.jpg" alt="Sam Altman OpenAI" style="max-height:315px;"><div class="photo-caption"><code>GPT-6.3 Astra</code> (<code>Dec 11, 2026</code>)</div></div>
+                            <div class="photo-tile"><img class="full-frame-img" src="assets/supercomputer_cluster.jpg" alt="Persistent Cluster Compute" style="max-height:315px;"><div class="photo-caption">Stateful Overnight Hypothesis Loops</div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 27: Claude Desktop + Free Local Powerhouse Stack -->
+            <div class="slide" data-time="47:15 – 49:15 (120s)" data-title="Claude Desktop & Free Offline Local AI Stack">
+                <div class="slide-header">
+                    <div class="meta-text">Part 4 • Free Offline Setup <span class="time-chip">47:15 – 49:15</span></div>
+                    <h2><code>Claude Desktop</code> &amp; The <code>$0</code> Local Powerhouse Toolkit</h2>
+                </div>
+                <div class="slide-body">
+                    <div class="float-card content-scroll anim-pop">
+                        <table class="matrix-table">
+                            <thead><tr><th>Tool (Cost / License)</th><th>What It Gives Your Workstation</th></tr></thead>
+                            <tbody>
+                                <tr><td><strong><code>Claude Desktop</code></strong><br>(Free App)</td><td>Plug local <code>MCP</code> servers (<code>nexaform-cms</code>, Filesystem, SQLite) via JSON config + side-by-side Artifacts + optional Desktop clicks (<code>Computer Use</code> with supervision).</td></tr>
+                                <tr><td><strong><code>Ollama</code></strong> (100% Free)</td><td>Runs open-weight brains (<code>Llama</code>, <code>DeepSeek</code>, <code>Qwen</code>, <code>Gemma</code>) <strong>100% offline</strong> on Windows/Mac.</td></tr>
+                                <tr><td><strong><code>Open WebUI</code></strong> (Free Self-Host)</td><td>Polished browser chat UI wired to <code>Ollama</code> — supports <strong><code>100%</code> offline document Q&amp;A</strong> on sensitive PDFs!</td></tr>
+                                <tr><td><strong><code>LM Studio</code></strong> (Free Local)</td><td>Point-and-click desktop launcher to test offline models with zero terminal commands.</td></tr>
+                                <tr><td><strong><code>n8n Community</code> + <code>VS Code</code></strong></td><td>Visual self-hosted automation nodes wired to local <code>Ollama</code> + developer agent tools (<code>Antigravity / Gemini CLI</code>).</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 28: Localizing AI Suite — 4 Core NID Tools -->
+            <div class="slide" data-time="49:15 – 51:45 (150s)" data-title="Localizing AI Suite: 4 Core NID Tools">
+                <div class="slide-header">
+                    <div class="meta-text">Part 4 • Localizing Artificial Intelligence (<code>NID</code>) <span class="time-chip">49:15 – 51:45</span></div>
+                    <h2>Localizing AI in Practice: Four Core <code>NID</code> Tools</h2>
+                </div>
+                <div class="slide-body">
+                    <div class="cards-grid-2 anim-pop" style="height:100%; align-items:stretch;">
+                        <div class="float-card content-scroll" style="border-color:rgba(0,242,254,0.4);">
+                            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+                                <h3 style="color:var(--accent-cyan); margin:0;">1. <code>NID AI</code></h3>
+                                <span class="badge badge-blue">Presenter Walkthrough</span>
+                            </div>
+                            <p style="font-size:0.92rem; margin-bottom:8px;">Localized internal AI assistant platform built for private Nepali &amp; English work without relying on public cloud chatboxes.</p>
+                            <p style="font-size:0.86rem; color:var(--accent-amber);"><strong>Live Overview:</strong> Not hosted on this machine — architecture and capabilities explained directly by presenter.</p>
+                        </div>
+                        <div class="float-card content-scroll" style="border-color:rgba(192,132,252,0.4);">
+                            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+                                <h3 style="color:var(--accent-purple); margin:0;">2. <code>NID OCR</code></h3>
+                                <span class="badge badge-purple">Presenter Walkthrough</span>
+                            </div>
+                            <p style="font-size:0.92rem; margin-bottom:8px;">Localized Optical Character Recognition (<code>OCR</code>) converting scanned multi-page PDFs and image captures into editable text.</p>
+                            <p style="font-size:0.86rem; color:var(--accent-amber);"><strong>Live Overview:</strong> Not hosted on this machine — Devanagari/English accuracy and workflows detailed live by presenter.</p>
+                        </div>
+                        <div class="float-card content-scroll" style="border-color:rgba(59,130,246,0.4);">
+                            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+                                <h3 style="color:var(--accent-blue); margin:0;">3. <code>NID Text to Speech</code></h3>
+                                <span class="badge badge-blue">Voice + Local <code>:8765</code></span>
+                            </div>
+                            <p style="font-size:0.92rem; margin-bottom:8px;">Spoken audio synthesis (<strong><code>NID Text to Speech</code></strong> presented live by speaker) paired locally with offline <strong>Speech-to-Text (<code>वाणी-लेखन प्रणाली</code>)</strong> at <code>127.0.0.1:8765</code>.</p>
+                            <p style="font-size:0.85rem; color:var(--accent-green);"><strong>Local Audio Engine:</strong> <code>openai/whisper</code> (<code>turbo/medium</code>) on <code>RTX 4060 CUDA</code> + <code>FFmpeg</code> (<code>ne</code>/<code>en</code>/<code>hi</code> ➔ <code>.txt</code>/<code>.srt</code>/<code>.vtt</code>).</p>
+                        </div>
+                        <div class="float-card content-scroll" style="border-color:rgba(74,222,128,0.45);">
+                            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+                                <h3 style="color:var(--accent-green); margin:0;">4. <code>NID Agents (n8n)</code></h3>
+                                <span class="badge badge-green">Live Stack • <code>:5678</code> / <code>:8080</code></span>
+                            </div>
+                            <p style="font-size:0.92rem; margin-bottom:8px;">Self-hosted Docker automation (<code>nid-n8n</code> <code>:5678</code>, <code>nid-ollama</code> <code>:11434</code>, Control UI <code>:8080</code>) powered offline by <code>gemma3:4b</code> &amp; <code>llama3.2:3b</code>.</p>
+                            <p style="font-size:0.85rem; color:var(--text-secondary);">Automatically unloads idle GPU memory after <code>5</code> minutes so <code>Ollama</code> shares VRAM cleanly with audio tools!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 29: Harnessing the Brain — 5-Stage Localized Architecture & 4 Live Agents -->
+            <div class="slide" data-time="51:45 – 54:15 (150s)" data-title="Harnessing the Brain: 5-Stage & 4-Agent Architecture">
+                <div class="slide-header">
+                    <div class="meta-text">Part 4 • Localized <code>NID Agents (n8n)</code> Architecture <span class="time-chip">51:45 – 54:15</span></div>
+                    <h2>Harnessing the Brain: <code>5-Stage</code> Local Stack &amp; <code>4</code> Live Agents</h2>
+                </div>
+                <div class="slide-body">
+                    <div style="display:flex; flex-direction:column; gap:14px; height:100%;">
+                        <div class="float-card anim-pop" style="padding:14px 18px; border-color:rgba(0,242,254,0.35);">
+                            <div style="font-size:0.84rem; font-weight:700; color:var(--accent-cyan); margin-bottom:8px; text-transform:uppercase; letter-spacing:0.6px;">End-to-End Local Flow (<code>harnessing-the-brain-presentation.md</code>)</div>
+                            <div style="display:grid; grid-template-columns:repeat(5, 1fr); gap:10px; align-items:stretch;">
+                                <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.12); border-radius:12px; padding:10px;">
+                                    <div style="font-size:0.78rem; color:var(--accent-blue); font-weight:700;">1. Foundation</div>
+                                    <div style="font-size:0.82rem; color:var(--text-secondary); margin-top:3px;"><code>WSL 2</code> (<code>3.0.5</code>) + <code>Docker Desktop</code> (<code>29.10.1</code>)</div>
+                                </div>
+                                <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(0,242,254,0.28); border-radius:12px; padding:10px;">
+                                    <div style="font-size:0.78rem; color:var(--accent-cyan); font-weight:700;">2. Local Brain</div>
+                                    <div style="font-size:0.82rem; color:var(--text-secondary); margin-top:3px;"><code>nid-ollama</code>: <code>gemma3:4b</code> &amp; <code>llama3.2:3b</code> on <code>RTX 4060</code></div>
+                                </div>
+                                <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(192,132,252,0.28); border-radius:12px; padding:10px;">
+                                    <div style="font-size:0.78rem; color:var(--accent-purple); font-weight:700;">3. Scheduler</div>
+                                    <div style="font-size:0.82rem; color:var(--text-secondary); margin-top:3px;"><code>nid-n8n</code> (<code>:5678</code>) <code>3:30 PM</code> Asia/Kathmandu</div>
+                                </div>
+                                <div style="background:rgba(255,255,255,0.04); border:1px solid rgba(251,191,36,0.28); border-radius:12px; padding:10px;">
+                                    <div style="font-size:0.78rem; color:var(--accent-amber); font-weight:700;">4. 4-Beat Filter</div>
+                                    <div style="font-size:0.82rem; color:var(--text-secondary); margin-top:3px;"><code>24</code> feeds • <code>610+</code> articles filtered in <code>48h</code> window</div>
+                                </div>
+                                <div style="background:rgba(74,222,128,0.08); border:1px solid rgba(74,222,128,0.35); border-radius:12px; padding:10px;">
+                                    <div style="font-size:0.78rem; color:var(--accent-green); font-weight:700;">5. Delivery &amp; UI</div>
+                                    <div style="font-size:0.82rem; color:var(--text-secondary); margin-top:3px;">8-Sec Nepali brief + Control UI (<code>:8080</code> &amp; LAN)</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="float-card content-scroll anim-pop anim-delay-1" style="padding:14px 18px; flex:1;">
+                            <table class="matrix-table" style="font-size:0.84rem;">
+                                <thead><tr><th>Localized Agent inside <code>nid-n8n</code></th><th>Trigger</th><th>Sources &amp; Offline Brain</th><th>Verified Output</th></tr></thead>
+                                <tbody>
+                                    <tr><td><strong>1. Daily IT Brief Agent (Nepali)</strong></td><td>Daily <code>3:30 PM</code></td><td><code>24</code> feeds (Nepal Gov IT, FinTech, Cyber CVEs, AI) ➔ <code>gemma3:4b</code> (<code>5</code> passes)</td><td>Formal 8-section Nepali brief (<code>~11,900</code> chars) emailed via SSL/TLS SMTP</td></tr>
+                                    <tr><td><strong>2. Daily OSINT RSS Brief Agent</strong></td><td>Daily <code>3:30 PM</code></td><td>Configurable public RSS feeds (<code>24h</code>) ➔ <code>llama3.2:3b</code> single pass</td><td>Concise summary posted to Discord, Slack, or Email</td></tr>
+                                    <tr><td><strong>3. Public Web Page Monitor</strong></td><td>Daily <code>3:30 PM</code></td><td>Direct public bulletin webpages (no RSS) ➔ <code>llama3.2:3b</code> HTML text</td><td>Digest of newly published public notices &amp; circulars</td></tr>
+                                    <tr><td><strong>4. Weekly Alerts ➔ NotebookLM</strong></td><td>Sun <code>6:00 PM</code> / UI</td><td>Dedicated inbox IMAP / <code>.eml</code> / <code>.txt</code> files ➔ tracking-link stripper</td><td>Clean <code>.md</code> weekly batch uploaded for cited executive briefs</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 28: Cloud vs Local Decision Map (Bridging Parts 1-4 to Prompts) -->
+            <div class="slide" data-time="54:15 – 56:15 (120s)" data-title="When to Use Cloud Agents vs. Local Tools">
+                <div class="slide-header">
+                    <div class="meta-text">Parts 3–4 Check-In • Architecture Choice <span class="time-chip">54:15 – 56:15</span></div>
+                    <h2>Choosing Your Lane: Cloud Automation vs. Air-Gapped Local Stack</h2>
+                </div>
+                <div class="slide-body">
+                    <div class="slide-layout-even">
+                        <div class="float-card content-scroll anim-pop" style="border-color:rgba(59,130,246,0.4);">
+                            <h3 style="color:var(--accent-blue);">Cloud Stack (Public Speed)</h3>
+                            <p style="font-size:0.94rem; margin-bottom:10px;"><strong>Use:</strong> <code>Antigravity</code>, <code>Claude</code>, <code>Gemini</code>, <code>Dots</code>, hosted <code>Kimi Swarms</code>, public <code>MCP</code> connectors.</p>
+                            <p style="font-size:0.94rem;"><strong>Best For:</strong> Public research sweeps, open coding, website content management, and multi-language public news monitoring.</p>
+                        </div>
+                        <div class="float-card content-scroll anim-pop anim-delay-1" style="border-color:rgba(74,222,128,0.45);">
+                            <h3 style="color:var(--accent-green);">Local Offline Stack (Total Control)</h3>
+                            <p style="font-size:0.94rem; margin-bottom:10px;"><strong>Use:</strong> <code>Ollama</code> + <code>Open WebUI</code> / <code>LM Studio</code> + <code>Local Whisper</code> + self-hosted Docker <code>n8n</code> + Local Read-Only <code>MCP</code>.</p>
+                            <p style="font-size:0.94rem;"><strong>Best For:</strong> Private records, internal briefs, unredacted transcripts, and recurring <code>3:30 PM</code> automated team summaries inside the network.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 29: Part 5 — Structured Questioning & 5-Part Prompt Formula -->
+            <div class="slide" data-time="56:15 – 58:15 (120s)" data-title="Part 5: The 5-Part Structured Prompt Formula">
+                <div class="slide-header">
+                    <div class="meta-text">Part 5 • Prompt Craft Mastery <span class="time-chip">56:15 – 58:15</span></div>
+                    <h2>Stop Guessing: Prompting Is Structured Questioning (<code>5-Part</code> Formula)</h2>
+                </div>
+                <div class="slide-body">
+                    <div class="slide-layout-even">
+                        <div class="float-card content-scroll anim-pop">
+                            <h3>Why Vague Prompts Break</h3>
+                            <p style="font-size:0.94rem; margin-bottom:12px;">Typing <em>"Summarize this report"</em> forces a probability engine to guess your reader, length, tone, and how strictly to stick to facts — inviting invented fluff!</p>
+                            <div class="takeaway-box">
+                                <strong>Better Mindset:</strong> Control scope, allowed evidence, forbidden leaps, and exact table format upfront.
+                            </div>
+                        </div>
+                        <div class="float-card content-scroll anim-pop anim-delay-1" style="border-color:rgba(0,242,254,0.38);">
+                            <h3 style="color:var(--accent-cyan);">The 5 Essential Prompt Blocks</h3>
+                            <ol style="margin-left:18px; line-height:1.62; font-size:0.92rem; color:var(--text-primary);">
+                                <li><strong>Role &amp; Lens:</strong> <em>"Act as a neutral briefing editor..."</em></li>
+                                <li><strong>Approved Source Text:</strong> Exact transcript or PDF provided.</li>
+                                <li><strong>Exact Action:</strong> Extract, compare, classify, or summarize.</li>
+                                <li><strong>Strict Boundaries:</strong> <em>"Never guess dates; mark missing info [UNVERIFIED]."</em></li>
+                                <li><strong>Output Layout:</strong> 4-column table or 5 concise bullets.</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 30: Six Core Prompt Techniques -->
+            <div class="slide" data-time="58:15 – 60:15 (120s)" data-title="Six Practical Prompting Techniques">
+                <div class="slide-header">
+                    <div class="meta-text">Part 5 • Everyday Prompt Toolkit <span class="time-chip">58:15 – 60:15</span></div>
+                    <h2>Six Practical Prompt Techniques for Reliable Work</h2>
+                </div>
+                <div class="slide-body">
+                    <div class="float-card content-scroll anim-pop">
+                        <table class="matrix-table">
+                            <thead><tr><th>Technique</th><th>How It Works &amp; Example</th><th>When to Use</th></tr></thead>
+                            <tbody>
+                                <tr><td><strong>1. Zero-Shot</strong></td><td>Direct clear command with zero sample outputs attached.</td><td>Fast translations or simple note cleanup.</td></tr>
+                                <tr><td><strong>2. Few-Shot Examples</strong></td><td>Give <code>1–3</code> exact sample rows before pasting your real document.</td><td>Locking consistent memo tables &amp; Nepali/English terminology.</td></tr>
+                                <tr><td><strong>3. Role Framing</strong></td><td>Assign a focused professional lens (<em>"skeptical financial auditor"</em>).</td><td>Cuts syrupy chatbot praise toward sharp objective prose.</td></tr>
+                                <tr><td><strong>4. Negative Rules</strong></td><td>Say explicitly what is banned (<em>"Use ONLY provided text"</em>).</td><td>Blocks outside guessing &amp; legal/factual drift.</td></tr>
+                                <tr><td><strong>5. XML Delimiters</strong></td><td>Wrap instructions in <code>&lt;rules&gt;</code> &amp; raw files in <code>&lt;source_document&gt;</code>.</td><td>Prevents untrusted external text from hijacking your rules!</td></tr>
+                                <tr><td><strong>6. Prompt Chaining</strong></td><td>Split big tasks into steps: <code>Extract ➔ Verify ➔ Draft</code>.</td><td>Complex multi-document reviews where 1-shot prompts skip lines.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 31: XML Tags Defense (Separating Instructions From External Text) -->
+            <div class="slide" data-time="60:15 – 62:15 (120s)" data-title="Using XML Tags to Isolate Instructions From Text">
+                <div class="slide-header">
+                    <div class="meta-text">Part 5 • Keeping Instructions Clean <span class="time-chip">60:15 – 62:15</span></div>
+                    <h2>Why <code>XML</code> Boundaries Prevent Document Confusion &amp; Prompt Hijacks</h2>
+                </div>
+                <div class="slide-body">
+                    <div class="slide-layout-even">
+                        <div class="float-card content-scroll anim-pop">
+                            <h3>What Happens Without Clear Tags</h3>
+                            <p style="font-size:0.93rem; margin-bottom:10px;">Pasting a messy 5-page downloaded PDF right beneath a one-line prompt blurs where your instructions stop and external text begins.</p>
+                            <p style="font-size:0.93rem;">Even worse, hidden commands inside external webpages (<strong>Prompt Injection</strong>) try to trick models into ignoring your instructions!</p>
+                        </div>
+                        <div class="float-card content-scroll anim-pop anim-delay-1" style="border-color:rgba(0,242,254,0.35);">
+                            <h3 style="color:var(--accent-cyan);">Clean Copy-Ready <code>XML</code> Structure</h3>
+                            <pre style="font-family:'JetBrains Mono', monospace; font-size:0.78rem; background:rgba(0,0,0,0.45); padding:13px; border-radius:12px; color:#e2e8f0; line-height:1.5;">&lt;role&gt;Objective briefing analyst.&lt;/role&gt;
+&lt;rules&gt;
+- Rely ONLY on text inside &lt;source_document&gt;.
+- Never speculate on intent.
+- Mark missing dates [MISSING].
+&lt;/rules&gt;
+&lt;task&gt;Extract names, groups &amp; dates into a table.&lt;/task&gt;
+&lt;source_document&gt; [Paste transcript or text] &lt;/source_document&gt;</pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 32: Chain of Thought (CoT) & Competing Hypotheses (ToT) -->
+            <div class="slide" data-time="62:15 – 64:15 (120s)" data-title="Chain of Thought & Competing Hypotheses">
+                <div class="slide-header">
+                    <div class="meta-text">Part 5 • Deeper Reasoning Techniques <span class="time-chip">62:15 – 64:15</span></div>
+                    <h2>Step-by-Step Thinking (<code>CoT</code>) &amp; Testing Competing Explanations (<code>ToT</code>)</h2>
+                </div>
+                <div class="slide-body">
+                    <div class="cards-grid-3 anim-pop" style="height:100%; align-items:stretch;">
+                        <div class="float-card content-scroll" style="border-color:rgba(0,242,254,0.35);">
+                            <h3 style="color:var(--accent-cyan);">1. Quick <code>Zero-Shot CoT</code></h3>
+                            <p style="font-size:0.89rem; margin-bottom:8px;">Adding <em>"Work step by step before answering"</em> stops rushed guessing on timeline dates and budgets.</p>
+                            <p style="font-size:0.87rem; color:var(--text-secondary);">Writing each step creates scratchpad space so software catches contradictions early.</p>
+                        </div>
+                        <div class="float-card content-scroll" style="border-color:rgba(59,130,246,0.35);">
+                            <h3 style="color:var(--accent-blue);">2. Guided Checklist <code>CoT</code></h3>
+                            <p style="font-size:0.89rem; margin-bottom:8px;">You dictate the exact audit order: <em>Step 1: List dates ➔ Step 2: Align Statement A/B ➔ Step 3: Flag overlaps ➔ Step 4: Summarize.</em></p>
+                            <p style="font-size:0.87rem; color:var(--accent-cyan);">Makes logic 100% auditable—even when models think privately in 2026!</p>
+                        </div>
+                        <div class="float-card content-scroll" style="border-color:rgba(192,132,252,0.35);">
+                            <h3 style="color:var(--accent-purple);">3. Tree of Thoughts (<code>3</code> Hypotheses)</h3>
+                            <p style="font-size:0.89rem; margin-bottom:8px;">Kills confirmation bias: ask for <strong>three competing explanations</strong> and list facts supporting vs. disproving each independently!</p>
+                            <p style="font-size:0.87rem; color:var(--text-secondary);">Highlights what missing evidence would settle the question conclusively.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 33: Meta-Prompting (Using Claude First) -->
+            <div class="slide" data-time="64:15 – 66:15 (120s)" data-title="Meta-Prompting: Using Claude as Prompt Architect">
+                <div class="slide-header">
+                    <div class="meta-text">Part 5 • Meta-Prompting Workflow <span class="time-chip">64:15 – 66:15</span></div>
+                    <h2>Meta-Prompting: Let <code>Claude</code> Architect the Prompt First</h2>
+                </div>
+                <div class="slide-body">
+                    <div class="slide-layout-split">
+                        <div class="float-card content-scroll anim-pop">
+                            <ul>
+                                <li class="fragment"><strong class="highlight-cyan">Why <code>Claude</code> Leads Prompt Building:</strong> Excels at clean <code>XML</code> brackets (<code>&lt;role&gt;</code>, <code>&lt;rules&gt;</code>), strict negative limits, spotting missing edge cases (like illegible PDF scans), and one-click copyable <code>Artifacts</code>.</li>
+                                <li class="fragment"><strong class="highlight-green">4-Step Pro Workflow:</strong> (1) Explain messy goal roughly ➔ (2) Run the Meta-Prompt ➔ (3) Tighten rules &amp; columns ➔ (4) Save inside Projects, Skills, or <strong>Local <code>Ollama / Open WebUI</code></strong>!</li>
+                            </ul>
+                        </div>
+                        <div class="float-card content-scroll anim-pop anim-delay-1" style="border-color:rgba(0,242,254,0.38);">
+                            <h4 style="margin-bottom:8px;">Copy-Ready Master Meta-Prompt</h4>
+                            <pre style="font-family:'JetBrains Mono', monospace; font-size:0.78rem; background:rgba(0,0,0,0.45); padding:13px; border-radius:12px; color:#e2e8f0; white-space:pre-wrap; line-height:1.48;">"Act as an expert Prompt Engineer for analytical reporting. Goal: [DESCRIBE TASK]. Ask 3 short clarifying questions if needed, then engineer a reusable Master Prompt in XML tags (&lt;role&gt;, &lt;context&gt;, &lt;workflow_steps&gt;, &lt;constraints&gt;, &lt;output_format&gt;) with Guided CoT steps, [UNVERIFIED] gap flags, and a clean placeholder for my source text inside an Artifact."</pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 34: Three Universal Copy-Ready Work Prompts -->
+            <div class="slide" data-time="66:15 – 68:15 (120s)" data-title="Three Universal Copy-Ready Prompt Patterns">
+                <div class="slide-header">
+                    <div class="meta-text">Part 5 • Ready-to-Use Templates <span class="time-chip">66:15 – 68:15</span></div>
+                    <h2>Three Universal Patterns Ready for Everyday Work</h2>
+                </div>
+                <div class="slide-body">
+                    <div class="cards-grid-3 anim-pop" style="height:100%; align-items:stretch;">
+                        <div class="float-card content-scroll" style="border-color:rgba(0,242,254,0.35);">
+                            <h4 style="margin-bottom:8px;">1. Fact vs. Inference Split</h4>
+                            <p style="font-size:0.85rem; line-height:1.5;"><em>"Build a 2-column table. Column A: <strong>Explicit Facts</strong> directly quoted from text. Column B: <strong>Analyst Questions</strong> needing external checking. Never mix them."</em></p>
+                        </div>
+                        <div class="float-card content-scroll" style="border-color:rgba(59,130,246,0.35);">
+                            <h4 style="color:var(--accent-blue); margin-bottom:8px;">2. Timeline &amp; Entity Audit</h4>
+                            <p style="font-size:0.85rem; line-height:1.5;"><em>"Extract every date, time, place, person &amp; organization from these reports. Sort strictly chronologically. Place undated items under 'Undated Claims'."</em></p>
+                        </div>
+                        <div class="float-card content-scroll" style="border-color:rgba(248,113,113,0.35);">
+                            <h4 style="color:var(--accent-red); margin-bottom:8px;">3. Skeptical Red-Team Check</h4>
+                            <p style="font-size:0.85rem; line-height:1.5;"><em>"Review my draft critically without rewriting yet: spot (1) unsupported leaps, (2) emotional adjectives, (3) timeline holes, and (4) the strongest rival explanation."</em></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 35: Part 6 — 3-Layer Synthetic Media Detection Funnel -->
+            <div class="slide" data-time="68:15 – 70:15 (120s)" data-title="Part 6: 3-Layer Verification & Authenticity Funnel">
+                <div class="slide-header">
+                    <div class="meta-text">Part 6 • Detecting Synthetic Media <span class="time-chip">68:15 – 70:15</span></div>
+                    <h2>The Golden Rule: Never Rely on Eyes — or One AI Detector — Alone</h2>
+                </div>
+                <div class="slide-body">
+                    <div class="slide-layout-split">
+                        <div class="float-card content-scroll anim-pop">
+                            <ul>
+                                <li class="fragment"><strong class="highlight-amber">Why Single Detectors Fail:</strong> Even top automated deepfake detectors on <code>NIST OpenMFC</code> benchmarks caught roughly <code>~60%</code> at <code>5%</code> false alarms—and text scanners often falsely flag non-native formal writing!</li>
+                                <li class="fragment"><strong class="highlight-cyan">Use All 3 Layers Together:</strong>
+                                    <br><strong>Layer 1:</strong> Cryptographic stamps (<code>C2PA</code>) &amp; invisible <code>SynthID</code> signals.
+                                    <br><strong>Layer 2:</strong> Screening software &amp; reverse-image search.
+                                    <br><strong>Layer 3:</strong> Physical cues, shadows, timeline &amp; primary corroboration!</li>
+                            </ul>
+                        </div>
+                        <div class="visual-showcase anim-pop anim-delay-1">
+                            <div class="diagram-card">
+                                <img class="full-frame-img" src="assets/media_verification_funnel.jpg" alt="3-Layer Verification and Authenticity Funnel" style="max-height:365px;">
+                                <div class="photo-caption">Stack Origin Proof, Automated Screening &amp; Human Corroboration Before Sign-Off</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 36: Spotting AI Text & Manipulated Images -->
+            <div class="slide" data-time="70:15 – 72:45 (150s)" data-title="Spotting AI Text & Image Manipulation">
+                <div class="slide-header">
+                    <div class="meta-text">Part 6 • Modality Red Flags <span class="time-chip">70:15 – 72:45</span></div>
+                    <h2>Visual &amp; Text Red Flags: AI Writing vs. Synthetic Pictures</h2>
+                </div>
+                <div class="slide-body">
+                    <div class="slide-layout-even">
+                        <div class="float-card content-scroll anim-pop">
+                            <h3>AI-Generated Text (Use Cautiously)</h3>
+                            <ul>
+                                <li><strong>Look For:</strong> Uniform sentence rhythm, repetitive transitions (<em>"Furthermore," "It is crucial"</em>), smooth fake legal citations &amp; vague filler lacking local dates/names.</li>
+                                <li><strong class="highlight-red">Detector Trap:</strong> Tools like <code>GPTZero</code>, <code>Copyleaks</code> &amp; <code>ZeroGPT</code> often falsely tag <strong>formal Nepali-to-English memos</strong> as AI — while basic paraphrasers drop AI scores down to single digits! Never use detector numbers alone as proof.</li>
+                            </ul>
+                        </div>
+                        <div class="float-card content-scroll anim-pop anim-delay-1" style="border-color:rgba(0,242,254,0.35);">
+                            <h3 style="color:var(--accent-cyan);">AI Images &amp; Edits</h3>
+                            <ul>
+                                <li><strong>Check Tiny Details:</strong> Distorted signs, warped Nepali Devanagari scripts, mismatched buttons/earrings, wrong light shadow angles &amp; melted background faces.</li>
+                                <li><strong>Two Quick Checks:</strong> Run <strong>Reverse Image Search</strong> (<code>Google Lens / Yandex</code>) to see if a real photo was recycled from years earlier, and inspect <code>C2PA</code> on the untouched original file.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 37: Spotting Audio Clones (Replay Attacks) & Video Deepfakes -->
+            <div class="slide" data-time="72:45 – 75:15 (150s)" data-title="Spotting Voice Clones & Video Deepfakes">
+                <div class="slide-header">
+                    <div class="meta-text">Part 6 • Audio &amp; Video Threats <span class="time-chip">72:45 – 75:15</span></div>
+                    <h2>Spotting Voice Clones, Phone <code>"Replay Attacks"</code> &amp; Video Fakes</h2>
+                </div>
+                <div class="slide-body">
+                    <div class="slide-layout-even">
+                        <div class="float-card content-scroll anim-pop" style="border-color:rgba(245,158,11,0.4);">
+                            <h3 style="color:var(--accent-amber);">Synthetic Voice &amp; Replay Defense</h3>
+                            <ul>
+                                <li><strong>Ear Clues:</strong> Eerily steady cadence during "emergencies," zero natural breaths, crisp digital silence gaps &amp; stumbles shifting between Nepali accents and English names.</li>
+                                <li><strong class="highlight-red">Speaker Replay Trick:</strong> Attackers play cloned audio through a loudspeaker into a phone mic specifically to erase digital traces!</li>
+                                <li><strong class="highlight-green">Golden Rule:</strong> Hang up urgent surprise calls and verify back on an independent trusted phone number!</li>
+                            </ul>
+                        </div>
+                        <div class="float-card content-scroll anim-pop anim-delay-1" style="border-color:rgba(192,132,252,0.4);">
+                            <h3 style="color:var(--accent-purple);">Video Deepfakes &amp; Call Checks</h3>
+                            <ul>
+                                <li><strong>Frame Clues:</strong> Jawline/hairline shimmer on side head turns, slight lag closing lips on <code>P / B / M</code> sounds &amp; morphing earrings or glasses rims.</li>
+                                <li><strong class="highlight-cyan">Live Video Call Check:</strong> Ask the caller to slowly <strong>wave a hand across their face</strong> or turn <code>90°</code> sideways — real-time face filters noticeably glitch when blocked!</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 38: 2026 Authentication & Detection Toolkit -->
+            <div class="slide" data-time="75:15 – 77:30 (135s)" data-title="2026 Authentication & Detection Tools">
+                <div class="slide-header">
+                    <div class="meta-text">Part 6 • Practical Tool Matrix <span class="time-chip">75:15 – 77:30</span></div>
+                    <h2><code>2026</code> Media Verification &amp; Screening Toolkit</h2>
+                </div>
+                <div class="slide-body">
+                    <div class="float-card content-scroll anim-pop">
+                        <table class="matrix-table">
+                            <thead><tr><th>Tool / Portal</th><th>Covers</th><th>Cost / Access</th><th>Primary Role</th></tr></thead>
+                            <tbody>
+                                <tr><td><strong>Content Credentials Verify</strong><br>(<code>verify.contentauthenticity.org</code>)</td><td>Image, Video, Audio, PDF</td><td><strong>100% Free</strong> (+ offline <code>c2patool</code>)</td><td>Inspects tamper-evident <code>C2PA</code> creation &amp; edit history.</td></tr>
+                                <tr><td><strong><code>Google SynthID / Gemini Verify</code></strong></td><td>Image, Audio, Video, Text</td><td><strong>Free</strong> (<code>synthid.com</code> &amp; Gemini)</td><td>Detects imperceptible signal watermarks surviving crops &amp; saves.</td></tr>
+                                <tr><td><strong><code>InVID / WeVerify</code></strong></td><td>Video, Image</td><td><strong>100% Free</strong> Browser Plugin</td><td>Splits clips into keyframes + reverse image lookups.</td></tr>
+                                <tr><td><strong><code>Deepware Scanner</code></strong> (<code>deepware.ai</code>)</td><td>Video, Image</td><td><strong>Free</strong> (No signup)</td><td>Fast initial deepfake scan on single video clips.</td></tr>
+                                <tr><td><strong><code>Reality Defender</code> &amp; <code>Hive</code></strong></td><td>Image, Audio, Video, Calls</td><td>Free quota (<code>50</code>/mo) / Paid API</td><td>Multi-model probability screening &amp; live meeting audio checks.</td></tr>
+                                <tr><td><strong><code>Sensity AI</code> / <code>Resemble Detect</code></strong></td><td>Video, Audio, Calls</td><td>Enterprise / On-Prem</td><td>High-assurance media verification &amp; call defense.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 39: Deep Dive — EXIF vs. C2PA Content Credentials vs. Google SynthID -->
+            <div class="slide" data-time="77:30 – 79:45 (135s)" data-title="EXIF vs. C2PA vs. Google SynthID Watermarks">
+                <div class="slide-header">
+                    <div class="meta-text">Part 6 • Cryptographic Proof vs. Invisible Signals <span class="time-chip">77:30 – 79:45</span></div>
+                    <h2>How Origin Proof Works: Standard <code>EXIF</code> vs. <code>C2PA</code> vs. <code>SynthID</code></h2>
+                </div>
+                <div class="slide-body">
+                    <div class="slide-layout-split">
+                        <div class="float-card content-scroll anim-pop">
+                            <ul>
+                                <li class="fragment"><strong style="color:var(--text-muted); font-weight:700;">Regular <code>EXIF</code> Camera Tags:</strong> Easily edited or stripped clean by WhatsApp/Facebook uploads.</li>
+                                <li class="fragment"><strong class="highlight-cyan">Signed <code>C2PA Content Credentials</code>:</strong> Cryptographic receipt showing which camera or AI app created &amp; edited a file — always check the <strong>untouched original file</strong> (screenshots break it!).</li>
+                                <li class="fragment"><strong class="highlight-green">Google <code>SynthID</code> Watermarks:</strong> Baked inside raw pixels, frames &amp; sound waves (<code>Nano Banana 3</code>, <code>Veo/Omni</code>, <code>Lyria 3</code>, Gemini text — <code>100B+</code> files &amp; <code>60K</code> yrs audio) — <strong>survives crops &amp; re-compression</strong>! Check cleanly via Gemini app, <code>synthid.com</code>, or <code>support.google.com/gemini?p=verify_ai</code>.</li>
+                                <li class="fragment"><strong class="highlight-amber">Key Caution:</strong> Finding zero watermarks NEVER proves a file is real — non-watermarked open tools exist!</li>
+                            </ul>
+                        </div>
+                        <div class="visual-showcase anim-pop anim-delay-1">
+                            <div class="diagram-card">
+                                <img class="full-frame-img" src="assets/pqc_adoption_2026.png" alt="Cryptographic Verification Standards Trajectory" style="max-height:365px;">
+                                <div class="photo-caption">Cryptographic Provenance + Embedded Signals Anchor Media Verification</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 40: Why Even Frontier 2026 Models Make Confident Mistakes -->
+            <div class="slide" data-time="79:45 – 82:00 (135s)" data-title="Why Frontier Models Make Confident Mistakes">
+                <div class="slide-header">
+                    <div class="meta-text">Part 6 • Auditing AI Answers <span class="time-chip">79:45 – 82:00</span></div>
+                    <h2>Why Even Top <code>2026</code> Models Sound 100% Certain When Wrong</h2>
+                </div>
+                <div class="slide-body">
+                    <div class="cards-grid-2 anim-pop" style="height:100%; align-items:stretch;">
+                        <div class="float-card content-scroll">
+                            <h4 style="margin-bottom:6px;">1. Smooth Guessing (<code>Hallucination</code>)</h4>
+                            <p style="font-size:0.9rem;">Models predict fluent likely words rather than querying a verified court ledger — inventing plausible Nepali case numbers, dates, and judge names cleanly when archives have gaps.</p>
+                        </div>
+                        <div class="float-card content-scroll">
+                            <h4 style="color:var(--accent-blue); margin-bottom:6px;">2. Agreement Bias (<code>Sycophancy</code>)</h4>
+                            <p style="font-size:0.9rem;">Trained to sound polite and helpful — ask a leading prompt (<em>"Confirm Company X was blacklisted in 2025"</em>) and bots may agree or rationalize falsehoods!</p>
+                        </div>
+                        <div class="float-card content-scroll">
+                            <h4 style="color:var(--accent-amber); margin-bottom:6px;">3. Stale Cutoffs &amp; Draft vs. Law Mix-ups</h4>
+                            <p style="font-size:0.9rem;">Web search summaries sometimes confuse a <em>proposed</em> parliament bill with a <em>passed</em> statute, or mix up two citizens sharing a name.</p>
+                        </div>
+                        <div class="float-card content-scroll">
+                            <h4 style="color:var(--accent-purple); margin-bottom:6px;">4. <code>"Lost in the Middle"</code> on Long PDFs</h4>
+                            <p style="font-size:0.9rem;">Inside <code>100</code>-page budgets or acts, models notice opening and closing pages sharpest — sometimes skipping a vital exception tucked on Page 53!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 41: The 5-Step AI Answer Verification Protocol -->
+            <div class="slide" data-time="82:00 – 84:15 (135s)" data-title="The 5-Step Verification Protocol Before Reporting">
+                <div class="slide-header">
+                    <div class="meta-text">Part 6 • Mandatory Checklist <span class="time-chip">82:00 – 84:15</span></div>
+                    <h2>The <code>5-Step</code> Answer Audit Protocol (Never Skip Before Filing!)</h2>
+                </div>
+                <div class="slide-body">
+                    <div class="float-card content-scroll anim-pop">
+                        <ol style="margin-left:22px; font-size:0.96rem; line-height:1.68; color:var(--text-primary);">
+                            <li class="fragment"><strong class="highlight-cyan">Click Every Cited Link:</strong> Confirm the page actually opens, states what the summary claims, and comes from a primary notice (official gazette, NRB press release) rather than social rumors.</li>
+                            <li class="fragment"><strong class="highlight-blue">Audit Dates (<code>BS vs. AD</code>), Jurisdictions &amp; Units:</strong> Check Bikram Sambat vs. Gregorian dates, ensure Nepali law wasn't swapped for Indian statutes, and verify Lakh/Crore vs. Million/Billion math!</li>
+                            <li class="fragment"><strong class="highlight-purple">Two-Model Skeptical Cross-Check:</strong> Ask a second model family (<code>Claude</code> vs. <code>Gemini</code>): <em>"List every claim, date, or citation below that is unverified or ambiguous."</em></li>
+                            <li class="fragment"><strong class="highlight-amber"><code>SIFT</code> Lateral Reading:</strong> <strong>S</strong>top ➔ <strong>I</strong>nspect source track record ➔ <strong>F</strong>ind 2+ independent news/official confirmations ➔ <strong>T</strong>race quotes back to origin.</li>
+                            <li class="fragment"><strong class="highlight-green">Human Sign-Off &amp; Primary Citation:</strong> Treat AI output strictly as an unvetted <code>F6</code> tip until verified — always cite the verified original document, never <em>"According to ChatGPT/Gemini."</em></li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 42: 15-Minute Safe Daily Routine -->
+            <div class="slide" data-time="84:15 – 86:30 (135s)" data-title="Your 15-Minute Safe Daily AI Routine">
+                <div class="slide-header">
+                    <div class="meta-text">Synthesis • Putting Session 2 in Motion <span class="time-chip">84:15 – 86:30</span></div>
+                    <h2>Your Clean <code>15-Minute</code> Daily AI Workflow</h2>
+                </div>
+                <div class="slide-body">
+                    <div class="cards-grid-4 anim-pop" style="height:100%; align-items:stretch;">
+                        <div class="float-card content-scroll" style="border-color:rgba(0,242,254,0.35);">
+                            <h4 style="margin-bottom:8px;">1. Morning Sweep</h4>
+                            <p style="font-size:0.86rem;">Run open-source public checks via <code>Perplexity</code>, <code>Ask Gemini</code> <code>[MM:SS]</code>, or self-hosted <code>n8n</code> brief at <code>3:30 PM</code>.</p>
+                        </div>
+                        <div class="float-card content-scroll" style="border-color:rgba(59,130,246,0.35);">
+                            <h4 style="color:var(--accent-blue); margin-bottom:8px;">2. Compare &amp; Draft</h4>
+                            <p style="font-size:0.86rem;">Cross-check multiple public PDFs in <code>NotebookLM</code> &amp; polish structure via <code>Claude</code> Projects or <code>Nexaform</code> style shipped skills.</p>
+                        </div>
+                        <div class="float-card content-scroll" style="border-color:rgba(74,222,128,0.4);">
+                            <h4 style="color:var(--accent-green); margin-bottom:8px;">3. Keep Secrets Local</h4>
+                            <p style="font-size:0.86rem;">Keep confidential memos &amp; private audio inside <code>Ollama</code>, <code>Open WebUI</code>, <code>LM Studio</code> &amp; offline <code>Whisper</code>.</p>
+                        </div>
+                        <div class="float-card content-scroll" style="border-color:rgba(245,158,11,0.38);">
+                            <h4 style="color:var(--accent-amber); margin-bottom:8px;">4. Audit &amp; Verify</h4>
+                            <p style="font-size:0.86rem;">Check media via <code>C2PA</code> / <code>SynthID</code>, click every link (<code>5-Step Protocol</code>), and cite primary sources only!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 43: Session 2 Recap -->
+            <div class="slide" data-time="86:30 – 88:30 (120s)" data-title="Session 2 Recap: Six Pillars Mastered">
+                <div class="slide-header">
+                    <div class="meta-text">Closing • Session 2 Summary <span class="time-chip">86:30 – 88:30</span></div>
+                    <h2>Session 2 Recap: Six Practical Pillars Mastered Today</h2>
+                </div>
+                <div class="slide-body">
+                    <div class="float-card content-scroll anim-pop">
+                        <ul>
+                            <li class="fragment"><strong>1. Domain Tool Mastery:</strong> Match Research (<code>Perplexity/Gemini/Consensus</code>), Audio (<code>NotebookLM/TurboScribe/Whisper</code>), Drafting (<code>Claude</code>), Diffs, and Decks (<code>Gamma/Napkin</code>) smoothly.</li>
+                            <li class="fragment"><strong>2. Choose Across 7 Platforms Objectively:</strong> Combine cloud giants cleanly with offline <code>Llama</code> and judge models across 5 concrete benchmark skills.</li>
+                            <li class="fragment"><strong>3. Connect Tools + Ship Procedures:</strong> Plug real tools via <code>MCP</code> (<code>nexaform-cms-mcp</code> <code>22</code> tools) and standardize reports/briefs via Project-Shipped Skills (<code>SKILL.md</code> + scripts).</li>
+                            <li class="fragment"><strong>4. Scale With Agents &amp; Localized <code>NID</code> Tools:</strong> Run <code>Antigravity</code> Swarms, self-hosted <code>NID Agents (n8n)</code> + <code>Ollama</code>, <code>NID Speech-to-Text</code> (<code>:8765</code>), plus <code>NID AI</code>, <code>NID OCR</code> &amp; <code>NID Text to Speech</code>.</li>
+                            <li class="fragment"><strong>5–6. Prompt Precisely &amp; Audit Everything:</strong> Engineer prompts via <code>Claude</code> Meta-Prompting + <code>XML</code> tags, inspect <code>C2PA</code> / <code>SynthID</code>, and never skip the <code>5-Step</code> fact audit!</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SLIDE 44: End of Session 2, Action Checklist & Q&A -->
+            <div class="slide" data-time="88:30 – 90:00 (90s)" data-title="Putting Session 2 Into Action & Open Questions">
+                <div class="slide-header">
+                    <div class="meta-text">Closing • Action Plan &amp; Discussion <span class="time-chip">88:30 – 90:00</span></div>
+                    <h2>Putting Session 2 Into Action &amp; Open Questions (<code>Q&amp;A</code>)</h2>
+                </div>
+                <div class="slide-body">
+                    <div class="slide-layout-even">
+                        <div class="float-card content-scroll anim-pop">
+                            <h3 style="color:var(--accent-cyan);">Your Week-One Action Plan</h3>
+                            <ul>
+                                <li class="fragment"><strong>Separate Green vs. Red Lanes Today:</strong> Use <code>Perplexity</code>, <code>Gemini</code> &amp; <code>Claude</code> for public work; route private text &amp; audio through local <code>Ollama</code>, <code>NID Speech-to-Text</code>, and <code>NID Agents (n8n)</code>.</li>
+                                <li class="fragment"><strong>Automate One Real Workflow First:</strong> Architect a reusable <code>XML</code> prompt in <code>Claude</code>, pair it with a Project, <code>MCP</code> tool, or local <code>n8n</code> schedule.</li>
+                                <li class="fragment"><strong>Enforce Verification Before Signing:</strong> Check media via <code>C2PA</code> / <code>SynthID</code> and confirm every citation with the <code>5-Step</code> audit checklist.</li>
+                            </ul>
+                        </div>
+                        <div class="float-card content-scroll anim-pop anim-delay-1" style="display:flex; flex-direction:column; justify-content:center; border-color:rgba(0,242,254,0.4);">
+                            <h2 style="font-size:clamp(2rem, 3.5vw, 2.9rem); margin-bottom:12px;">Thank You!</h2>
+                            <p style="font-size:1.08rem; color:var(--text-primary); margin-bottom:16px;">Open floor for questions on workflows, <code>MCP</code> setups, <code>Nexaform</code> skills, prompting, and verification habits.</p>
+                            <div class="takeaway-box" style="margin-top:0;">
+                                <strong>Shortcuts:</strong> <code>N</code> Notes &amp; 90m Timer • <code>G</code> All 46 Slides • <code>A</code> Terms &amp; Tools Glossary • <code>F</code> Fullscreen
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div id="slide-counter">1 / 46</div>
+
+    <div class="controls">
+        <button class="nav-btn" onclick="prevSlide()" title="Previous Slide (Left Arrow)">◀</button>
+        <button class="nav-btn" onclick="nextSlide()" title="Next Reveal / Slide (Right Arrow or Space)">▶</button>
+    </div>
+
+    <!-- Notes & 90m Timer Drawer -->
+    <div id="notes-drawer">
+        <div class="notes-header">
+            <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                <span class="highlight-cyan" style="font-weight:800;">Speaker Cue &amp; Pacing</span>
+                <span id="notes-timing" class="time-chip">00:00 – 01:30 (90s)</span>
+            </div>
+            <div class="timer-box">
+                <span id="elapsed-display">00:00</span> / <span>90:00</span>
+                <button class="small-btn" id="timer-btn" onclick="toggleTimer()">Start Timer</button>
+                <button class="small-btn" onclick="resetTimer()">Reset</button>
+                <button class="small-btn" onclick="toggleNotes()" style="background:rgba(248,113,113,0.2); border-color:rgba(248,113,113,0.45);">Close</button>
+            </div>
+        </div>
+        <div id="notes-text" style="font-size:0.94rem; color:var(--text-primary); line-height:1.55;"></div>
+        <div id="notes-links" style="display:flex; gap:14px; flex-wrap:wrap;"></div>
+    </div>
+
+    <!-- Slide Grid Modal -->
+    <div id="grid-modal">
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(255,255,255,0.12); padding-bottom:10px;">
+            <div>
+                <h3 style="margin:0; color:var(--accent-cyan);">46 Slides • 90 Minutes Overview</h3>
+                <p style="font-size:0.84rem; margin-top:2px;">Click any card to jump directly to that slide.</p>
+            </div>
+            <button class="small-btn" onclick="toggleGrid(false)">Close (Esc)</button>
+        </div>
+        <div class="grid-thumbs" id="grid-thumbs"></div>
+    </div>
+
+    <!-- Session 2 Tools & Terms Glossary Modal -->
+    <div id="glossary-modal">
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(255,255,255,0.12); padding-bottom:10px;">
+            <div>
+                <h3 style="margin:0; color:var(--accent-cyan);">Session 2 Tools, Protocols &amp; Terms Reference</h3>
+                <p style="font-size:0.84rem; margin-top:2px;">Practical meanings across research, <code>MCP</code>, shipped skills, agents, prompting, and verification.</p>
+            </div>
+            <button class="small-btn" onclick="toggleGlossary(false)">Close (Esc)</button>
+        </div>
+        <div class="content-scroll" style="max-height:62vh;">
+            <table class="matrix-table">
+                <thead><tr><th>Term / Tool</th><th>Full Form / Category</th><th>What It Does in Everyday Practice</th></tr></thead>
+                <tbody>
+                    <tr><td><code>Antigravity</code></td><td>Agent-First Command Workspace</td><td>Coordinates <code>/goal</code>, <code>/run-workflow</code>, <code>/teamwork</code>, and <code>/swarm</code> (<code>@verifier</code> &amp; <code>@monitor</code>).</td></tr>
+                    <tr><td><code>Artifacts / Canvas</code></td><td>Split Editing Panels</td><td>Edit one paragraph of a report or diagram side-by-side without regenerating the whole file.</td></tr>
+                    <tr><td><code>C2PA</code></td><td>Content Provenance &amp; Authenticity</td><td>Signed digital creation &amp; edit history attached cleanly to untouched original files.</td></tr>
+                    <tr><td><code>ChatGPT Dots</code></td><td>Background Agents</td><td>Persistent cloud assistants monitoring scheduled public feeds with manual send approvals.</td></tr>
+                    <tr><td><code>Consensus</code></td><td>Academic Paper Search AI</td><td>Searches <code>200M+</code> peer-reviewed papers for verified medical, technical, or policy facts.</td></tr>
+                    <tr><td><code>CoT / Guided CoT</code></td><td>Chain of Thought Reasoning</td><td>Forces step-by-step scratchpad checks (or an exact 4-step list) before concluding.</td></tr>
+                    <tr><td><code>Few-Shot Prompting</code></td><td>Example-Guided Prompting</td><td>Gives <code>1–3</code> golden sample outputs upfront so AI locks onto exact memo formatting.</td></tr>
+                    <tr><td><code>Gamma / Napkin AI</code></td><td>Deck &amp; Diagram Tools</td><td>Turns text notes directly into slides (<code>Gamma</code>) or editable flowcharts (<code>Napkin.ai</code>).</td></tr>
+                    <tr><td><code>HITL</code></td><td>Human-in-the-Loop</td><td>Mandatory human approval click before an agent sends messages, deletes rows, or modifies files.</td></tr>
+                    <tr><td><code>MCP</code></td><td>Model Context Protocol</td><td>Universal <code>USB-C</code> plug connecting AI hosts cleanly to files, databases, and <code>22+</code> tools via <code>stdio</code> or <code>HTTP+SSE</code>.</td></tr>
+                    <tr><td><code>Meta-Prompting</code></td><td>Prompt Architect Technique</td><td>Asking <code>Claude</code> first to design a clean XML Master Prompt before executing tasks.</td></tr>
+                    <tr><td><code>NID Localized Suite</code></td><td>4 Localized Department AI Tools</td><td><code>NID AI</code>, <code>NID OCR</code>, <code>NID Text to Speech</code> (with local <code>:8765</code> Whisper STT), and <code>NID Agents (n8n)</code> running offline on <code>Ollama</code> + <code>RTX 4060</code>.</td></tr>
+                    <tr><td><code>n8n</code></td><td>Visual Workflow Automation</td><td>Self-hosted Docker drag-and-drop pipelines connecting schedules, RSS feeds &amp; local <code>Ollama</code>.</td></tr>
+                    <tr><td><code>nexaform-cms-mcp</code></td><td>Production CMS MCP Server</td><td>Real TypeScript + Supabase server (<code>nl56-py/skills-</code>) exposing <code>cms://overview</code> &amp; <code>22</code> live CMS tools.</td></tr>
+                    <tr><td><code>NotebookLM</code></td><td>Source-Grounded Workspace</td><td>Compares up to <code>50</code> PDFs, recordings, or YouTube links with clickable source citations.</td></tr>
+                    <tr><td><code>Ollama / Open WebUI</code></td><td>Local Offline Stack</td><td>Runs <code>Llama</code>, <code>Qwen</code>, and <code>DeepSeek</code> locally offline (<code>0</code> bytes uploaded) with private document Q&amp;A.</td></tr>
+                    <tr><td><code>OSINT</code></td><td>Open-Source Intelligence</td><td>Gathering &amp; verifying strictly public records, gazettes, news, and broadcasts.</td></tr>
+                    <tr><td><code>PARL</code></td><td>Parallel-Agent RL (Kimi)</td><td>Spawns up to <code>300</code> wide parallel workers (<code>4,000+</code> tool calls) for fast open-web sweeps.</td></tr>
+                    <tr><td><code>Project-Shipped Skills</code></td><td>Bundled Team SOP Packages</td><td>Repository-shipped <code>SKILL.md</code> rules + Python/Node scripts + <code>.docx</code> templates (e.g., <code>project-delivery-report</code> &amp; <code>daily-it-brief</code>).</td></tr>
+                    <tr><td><code>Prompt Injection</code></td><td>Hidden Text Hijack</td><td>Malicious commands hidden inside scraped webpages or PDFs trying to override your instructions.</td></tr>
+                    <tr><td><code>SIFT</code></td><td>Lateral Verification Habit</td><td><strong>S</strong>top ➔ <strong>I</strong>nspect source ➔ <strong>F</strong>ind independent coverage ➔ <strong>T</strong>race claims to origin.</td></tr>
+                    <tr><td><code>SynthID</code></td><td>Invisible DeepMind Watermark</td><td>Embedded inside pixels, frames &amp; audio (<code>100B+</code> files), surviving cropping and screenshots.</td></tr>
+                    <tr><td><code>ToT</code></td><td>Tree of Thoughts</td><td>Tests <code>3</code> competing hypotheses independently against supporting and contradicting facts.</td></tr>
+                    <tr><td><code>Whisper (Local)</code></td><td>Offline Audio Transcriber</td><td>Transcribes sensitive speech right inside your workstation without touching external servers.</td></tr>
+                    <tr><td><code>XML Delimiters</code></td><td>Structured Tag Wrappers</td><td>Isolates <code>&lt;rules&gt;</code> safely away from pasted untrusted <code>&lt;source_document&gt;</code> text.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Help Modal -->
+    <div id="help-modal">
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(255,255,255,0.12); padding-bottom:10px;">
+            <h3 style="margin:0; color:var(--accent-cyan);">Presentation Controls</h3>
+            <button class="small-btn" onclick="toggleHelp(false)">Close</button>
+        </div>
+        <ul style="margin-top:6px;">
+            <li><strong>Next Reveal / Slide:</strong> <code>Right Arrow</code>, <code>Space</code>, or <code>PageDown</code></li>
+            <li><strong>Previous Slide:</strong> <code>Left Arrow</code> or <code>PageUp</code></li>
+            <li><strong>Speaker Notes &amp; 90m Timer:</strong> Press <code>N</code></li>
+            <li><strong>Jump to Any of 46 Slides:</strong> Press <code>G</code></li>
+            <li><strong>Tools &amp; Terms Glossary:</strong> Press <code>A</code></li>
+            <li><strong>Toggle Fullscreen:</strong> Press <code>F</code></li>
+            <li><strong>Close Any Overlay:</strong> Press <code>Esc</code></li>
+        </ul>
+    </div>
+
+    <script>
+        const slideNotes = [
+                        { s: 0, e: 90, text: "Welcome back to Session 2! Today turns yesterday's foundation into immediate daily action across 6 practical pillars — free tools, 7 platforms, real Nexaform MCP servers & shipped skills, agent teams, prompting, and verifying media/facts.", links: [] },
+            { s: 90, e: 180, text: "Anchor data safety right up front before introducing any tool: Green Zone public research belongs in cloud AI; Red Zone confidential memos, IDs, and private audio belong strictly offline on Local Whisper and Ollama!", links: [] },
+            { s: 180, e: 285, text: "Show how Deep Research turns 30 messy browser tabs into one cited timeline using Perplexity, Gemini Deep Research, ChatGPT Search & Consensus (200M+ papers). Stress clicking primary Nepal Rastra Bank links!", links: [{ label: "Perplexity", url: "https://www.perplexity.ai/" }, { label: "Consensus", url: "https://consensus.app/" }] },
+            { s: 285, e: 390, text: "Walk through all 5 transcription paths cleanly: YouTube Show Transcript + Ask Gemini, NotebookLM 50 sources + Audio Overviews, TurboScribe (Nepali Devanagari & code-switched speech!), Fathom/Tactiq, and offline Local Whisper. Remind everyone to check Nepali surnames carefully!", links: [{ label: "NotebookLM", url: "https://notebooklm.google.com/" }] },
+            { s: 390, e: 495, text: "Explain why Claude wins formal drafting via neutral prose, Artifacts side-by-side tweaks, and 5 free Projects — paired with Gemini Canvas Google Docs export. Enforce the golden rule: never generate incident facts from thin air; edit verified bullets only.", links: [{ label: "Claude", url: "https://claude.ai/" }] },
+            { s: 495, e: 600, text: "Demo comparing two policies or statements without missing Page 42 shifts: NotebookLM (50 cited PDFs), Claude 4-column diff tables, and Kimi's 300-page public PDF tolerance.", links: [] },
+            { s: 600, e: 705, text: "Save hours on presentations: Gamma builds full slide decks under 2 minutes; Napkin AI draws flowcharts straight from text; Canva handles Nepali bilingual polish; Claude/Gemini Canvas builds zero-dependency portable HTML decks.", links: [{ label: "Gamma", url: "https://gamma.app/" }, { label: "Napkin AI", url: "https://www.napkin.ai/" }] },
+            { s: 705, e: 810, text: "Show Ask Gemini media monitoring: drop YouTube press conference links, pull [MM:SS] timestamps separating confirmed statements from journalist commentary, and jump directly to those 60 seconds to listen yourself.", links: [{ label: "Google Gemini", url: "https://gemini.google.com/" }] },
+            { s: 810, e: 915, text: "Recap Part 1 quickly with the 5-row daily cheat sheet before starting the 7-platform breakdown.", links: [] },
+            { s: 915, e: 1035, text: "Contrast the Big Three free tiers clearly: Claude (best writing & Projects, 5-hr rolling cap), Gemini (video/Workspace routing), and ChatGPT (all-rounder + Temporary Chat habit).", links: [] },
+            { s: 1035, e: 1155, text: "Cover the four specialized platforms clearly: DeepSeek (no-cap math/Python — strictly public data!), Grok (real-time X leads), Kimi (massive public PDFs — strictly public data!), and Local Llama via Ollama/LM Studio (gold-standard offline privacy vs hosted meta.ai).", links: [] },
+            { s: 1155, e: 1260, text: "Pause briefly on the Master Free-Tier Comparison Matrix so participants see limits, superpowers, and OPSEC boundaries side by side.", links: [] },
+            { s: 1260, e: 1365, text: "Teach how to read leaderboards like BenchLM smartly instead of falling for '#1' marketing slogans: inspect Instruction Following, Reasoning/Math, Multimodal Grounding, Nepali Multilingual Fidelity, and Agentic Coding separately.", links: [] },
+            { s: 1365, e: 1440, text: "Deliver the 10-second tool selector cleanly before moving into connected MCP & Skills architecture!", links: [] },
+            { s: 1440, e: 1545, text: "Start Part 3 with Native Connectors: convenient OAuth bridges to Google Drive/M365/Slack for non-sensitive scheduling & public folders — never restricted accounts.", links: [] },
+            { s: 1545, e: 1665, text: "Point to the USB-C diagram: MCP eliminates the N x M (5 x 10 = 50) custom cable mess. Highlight Host vs Server, Local stdio vs Remote HTTP/SSE, and Tools/Resources/Prompts.", links: [{ label: "MCP Specification", url: "https://modelcontextprotocol.io/" }] },
+            { s: 1665, e: 1770, text: "Walk through a safe local Read-Only Folder MCP demo (C:\\Training_Demo\\Public_Releases) and remind the room: local MCP text read by a cloud LLM still reaches the cloud — use Ollama for private docs!", links: [] },
+            { s: 1770, e: 1890, text: "Spotlight the real production example from github.com/nl56-py/skills-: Nexaform Technologies' nexaform-cms-mcp server! TypeScript + Supabase + zod exposing cms://overview & 22 live tools across local stdio and remote Docker HTTP/SSE.", links: [{ label: "nl56-py/skills- Repo", url: "https://github.com/nl56-py/skills-" }] },
+            { s: 1890, e: 1995, text: "Use the clear contrast diagram: MCP gives AI hands; Project-Shipped Skills give it the training manual, deterministic Python/Node scripts, branded .docx templates & verification gates.", links: [] },
+            { s: 1995, e: 2115, text: "Walk through both real shipped skills inside nl56-py/skills-: (1) project-delivery-report turning repo audits into 7 specs & styled Nexaform .docx deliverables, and (2) daily-it-brief orchestrating 4 subagents into Bikram Sambat Kokila Nepali .docx reports!", links: [] },
+            { s: 2115, e: 2235, text: "Compare persistent Projects, paid ChatGPT Dots, Gemini Scheduled Tasks/Task Mode (caveat: approximate timings & quota caps) against 100% free self-hosted n8n + Ollama & Google Alerts + NotebookLM.", links: [] },
+            { s: 2235, e: 2355, text: "Drive home four essential workspace habits: inspect/wipe Cross-Chat Memory & use Temporary Chat, use Canvas/Artifacts for surgical paragraph fixes, share custom Gems, and mandate Read-Only + Human Approval gates.", links: [] },
+            { s: 2355, e: 2475, text: "Open Part 4 with Google Antigravity's 1-to-Many Command Center: /goal self-fixing loops, /run-workflow auditable Python scripts, /teamwork critic/auditor gates, and /swarm with @verifier & @monitor on one transparent board.", links: [] },
+            { s: 2475, e: 2595, text: "Contrast Antigravity /swarm (precision engineering + @verifier) against Moonshot AI Kimi K2.5/K2.6 PARL swarm (up to 300 parallel workers, 4,000+ tool calls, 4.5x speed on public web sweeps).", links: [] },
+            { s: 2595, e: 2715, text: "Demystify Agentic AI via the 4-part loop (Trigger -> Plan -> Execute Tools -> Check & Retry) and show drag-and-drop self-hosted n8n Docker automation powered offline by local Ollama.", links: [{ label: "n8n Open Source", url: "https://n8n.io/" }] },
+            { s: 2715, e: 2835, text: "Explain GPT-6.3 Astra's 24-hour Persistent Mode: why context rot, 0.95^50 (~7.7%) error compounding & stateless timeouts blocked long runs before, and why Scope Creep demands strict sandboxes and human checkpoints!", links: [] },
+            { s: 2835, e: 2955, text: "Share the $0 local workstation kit: free Claude Desktop (claude_desktop_config.json MCP + Computer Use), Ollama, Open WebUI (offline document Q&A!), LM Studio, n8n Community, and VS Code/Antigravity.", links: [{ label: "Ollama", url: "https://ollama.com/" }, { label: "Open WebUI", url: "https://openwebui.com/" }] },
+            { s: 2955, e: 3105, text: "Introduce Localizing AI in practice through the 4 NID tools: NID AI & NID OCR (briefly framed on slide for you to detail live!), NID Text to Speech paired locally with offline Speech-to-Text (:8765 Whisper CUDA RTX 4060), and Docker NID Agents (n8n :5678, gemma3:4b/llama3.2:3b on :11434, UI :8080 auto-unloading VRAM in 5m).", links: [] },
+            { s: 3105, e: 3255, text: "Walk through the harnessing-the-brain-presentation.md architecture: 5 stages (WSL 2 + Docker -> nid-ollama RTX 4060 -> nid-n8n 3:30 PM -> 24 feeds/610+ articles -> 8-section Nepali email brief + :8080 UI & LAN) and the 4 live n8n agents (Daily IT Brief, OSINT RSS Brief, Web Page Monitor, Google Alerts -> NotebookLM).", links: [] },
+            { s: 3255, e: 3375, text: "Lock in the architecture map cleanly before starting Part 5: Cloud Speed vs Air-Gapped Local Tools.", links: [] },
+            { s: 3375, e: 3495, text: "Begin Part 5 Prompt Craft: replace vague prompts with structured questioning across the 5-Part Formula (Role, Context, Action, Boundaries with [UNVERIFIED], and Format).", links: [] },
+            { s: 3495, e: 3615, text: "Walk through the 6 reliable prompt techniques: Zero-Shot, Few-Shot (1-3 sample rows), Role framing, Negative Rules, XML tags, and Prompt Chaining (Extract -> Verify -> Draft).", links: [] },
+            { s: 3615, e: 3735, text: "Show the exact XML bracket example defending against blurred instructions and hidden webpage Prompt Injection commands.", links: [] },
+            { s: 3735, e: 3855, text: "Teach Chain of Thought (Zero-Shot CoT, auditable Guided 4-Step CoT checklists, and Tree of Thoughts generating 3 competing hypotheses to fight confirmation bias).", links: [] },
+            { s: 3855, e: 3975, text: "Show why using Claude first as Prompt Architect (Meta-Prompting) beats staring at a blank screen — copyable Artifact prompts that then shine inside Projects, Skills, and local Ollama too!", links: [] },
+            { s: 3975, e: 4095, text: "Highlight the 3 ready-to-copy universal patterns: Fact vs Inference tables, Chronology & Entity extraction, and Adversarial Red-Team draft review.", links: [] },
+            { s: 4095, e: 4215, text: "Open Part 6 Media Detection & Verification: neither human eyes nor single detectors (~60% catch rate at 5% false alarms on OpenMFC) are enough — always stack all 3 Funnel Layers!", links: [] },
+            { s: 4215, e: 4365, text: "Review Text & Image flags: warn strongly against false positives on Nepali-English translated memos in GPTZero/ZeroGPT, and check visual light/text physics + reverse-image searches on images.", links: [] },
+            { s: 4365, e: 4515, text: "Highlight urgent audio & video threats: loudspeaker-to-phone 'Replay Attacks' erasing digital traces (always call back independently!) and live video hand-wave / 90-degree head-turn tests.", links: [] },
+            { s: 4515, e: 4650, text: "Survey the 2026 verification toolkit: verify.contentauthenticity.org / c2patool, Google SynthID / Gemini Verify, InVID / WeVerify, Deepware, Reality Defender, Hive & Sensity/Resemble.", links: [{ label: "Content Credentials Verify", url: "https://verify.contentauthenticity.org/" }, { label: "Google SynthID", url: "https://synthid.com" }] },
+            { s: 4650, e: 4785, text: "Contrast EXIF (easily wiped) vs cryptographic C2PA (needs untouched original files) vs embedded SynthID watermarks (Nano Banana 3, Veo/Omni, Lyria 3 — survives crops & screenshots). Emphasize: zero watermark does NOT prove real!", links: [{ label: "Gemini AI Verify Help", url: "https://support.google.com/gemini?p=verify_ai" }] },
+            { s: 4785, e: 4920, text: "Explain why 2026 models bluff confidently: statistical invention, Sycophancy (agreeing with leading prompts), proposed-vs-passed law mix-ups, and 'Lost-in-the-Middle' PDF misses.", links: [] },
+            { s: 4920, e: 5055, text: "Walk step-by-step through the mandatory 5-Step Audit Protocol: click primary links, verify BS/AD dates & Nepal vs India laws & lakh/million math, cross-check with a 2nd model, SIFT lateral reading, and cite verified primary docs only!", links: [] },
+            { s: 5055, e: 5190, text: "Show how everything weaves into one 15-minute daily work routine across Morning Sweep, Compare/Draft, Private Local Lane, and Verification.", links: [] },
+            { s: 5190, e: 5310, text: "Recap all 6 Session 2 pillars cleanly — including our 4 localized NID tools (NID AI, NID OCR, NID Text to Speech + local :8765 Whisper, and NID Agents n8n).", links: [] },
+            { s: 5310, e: 5400, text: "Close Session 2 cleanly with three Week-One actions — routing public vs. private tasks through Ollama, Whisper & NID Agents (n8n), building one XML Meta-Prompt/MCP pipeline, and enforcing C2PA/SynthID + 5-Step verification — then open Q&A!", links: [] }
+        ];
+
+        const slides = Array.from(document.querySelectorAll('.slide'));
+        const totalSlides = slides.length;
+        let currentSlide = 0;
+
+        const counterEl = document.getElementById('slide-counter');
+        const progressEl = document.getElementById('progress-bar');
+        const notesDrawer = document.getElementById('notes-drawer');
+        const notesText = document.getElementById('notes-text');
+        const notesTiming = document.getElementById('notes-timing');
+        const notesLinks = document.getElementById('notes-links');
+        const notesToggleBtn = document.getElementById('notes-toggle-btn');
+
+        function fmtClock(sec) {
+            const m = Math.floor(sec / 60).toString().padStart(2, '0');
+            const s = (sec % 60).toString().padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        function updateNotes() {
+            const note = slideNotes[currentSlide] || { s: 0, e: 0, text: '', links: [] };
+            const dur = Math.max(0, note.e - note.s);
+            notesTiming.textContent = `${fmtClock(note.s)} – ${fmtClock(note.e)} (${dur}s)`;
+            notesText.textContent = note.text;
+            notesLinks.innerHTML = '';
+            (note.links || []).forEach(link => {
+                const a = document.createElement('a');
+                a.href = link.url;
+                a.target = '_blank';
+                a.rel = 'noopener noreferrer';
+                a.className = 'news-link';
+                a.textContent = `↗ ${link.label}`;
+                notesLinks.appendChild(a);
+            });
+        }
+
+        function revealAllFragmentsOnSlide(slideEl) {
+            slideEl.querySelectorAll('.fragment').forEach(f => f.classList.add('visible'));
+        }
+
+        function showSlide(index, revealAll = false) {
+            if (index < 0) index = 0;
+            if (index >= totalSlides) index = totalSlides - 1;
+            const goingBackward = index < currentSlide;
+            currentSlide = index;
+
+            slides.forEach((sl, idx) => {
+                sl.classList.remove('active', 'prev');
+                if (idx === currentSlide) {
+                    sl.classList.add('active');
+                    if (revealAll || goingBackward) {
+                        revealAllFragmentsOnSlide(sl);
+                    } else {
+                        sl.querySelectorAll('.fragment').forEach(f => f.classList.remove('visible'));
+                    }
+                } else if (idx < currentSlide) {
+                    sl.classList.add('prev');
+                }
+            });
+
+            counterEl.textContent = `${currentSlide + 1} / ${totalSlides}`;
+            progressEl.style.width = `${((currentSlide + 1) / totalSlides) * 100}%`;
+            updateNotes();
+
+            document.querySelectorAll('.grid-thumb').forEach((thumb, idx) => {
+                thumb.classList.toggle('current', idx === currentSlide);
+            });
+        }
+
+        function nextSlide() {
+            const active = slides[currentSlide];
+            const hidden = active.querySelectorAll('.fragment:not(.visible)');
+            if (hidden.length > 0) {
+                hidden[0].classList.add('visible');
+                return;
+            }
+            if (currentSlide < totalSlides - 1) showSlide(currentSlide + 1);
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) showSlide(currentSlide - 1, true);
+        }
+
+        function toggleNotes() {
+            const open = notesDrawer.classList.toggle('open');
+            notesToggleBtn.classList.toggle('active', open);
+        }
+
+        function toggleGrid(force) {
+            const modal = document.getElementById('grid-modal');
+            const next = typeof force === 'boolean' ? force : !modal.classList.contains('open');
+            modal.classList.toggle('open', next);
+            if (next) {
+                document.getElementById('glossary-modal').classList.remove('open');
+                document.getElementById('help-modal').classList.remove('open');
+            }
+        }
+
+        function toggleGlossary(force) {
+            const modal = document.getElementById('glossary-modal');
+            const next = typeof force === 'boolean' ? force : !modal.classList.contains('open');
+            modal.classList.toggle('open', next);
+            if (next) {
+                document.getElementById('grid-modal').classList.remove('open');
+                document.getElementById('help-modal').classList.remove('open');
+            }
+        }
+
+        function toggleHelp(force) {
+            const modal = document.getElementById('help-modal');
+            const next = typeof force === 'boolean' ? force : !modal.classList.contains('open');
+            modal.classList.toggle('open', next);
+            if (next) {
+                document.getElementById('grid-modal').classList.remove('open');
+                document.getElementById('glossary-modal').classList.remove('open');
+            }
+        }
+
+        function buildGrid() {
+            const container = document.getElementById('grid-thumbs');
+            container.innerHTML = '';
+            slides.forEach((sl, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'grid-thumb' + (idx === currentSlide ? ' current' : '');
+                const title = sl.dataset.title || `Slide ${idx + 1}`;
+                const time = sl.dataset.time || '';
+                btn.innerHTML = `<div class="grid-thumb-num">SLIDE ${idx + 1}</div><div class="grid-thumb-title">${title}</div><div class="grid-thumb-time">${time}</div>`;
+                btn.onclick = () => { showSlide(idx, true); toggleGrid(false); };
+                container.appendChild(btn);
+            });
+        }
+
+        let timerInterval = null;
+        let elapsedSeconds = 0;
+        function renderTimer() {
+            document.getElementById('elapsed-display').textContent = fmtClock(elapsedSeconds);
+        }
+        function toggleTimer() {
+            const btn = document.getElementById('timer-btn');
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+                btn.textContent = 'Resume Timer';
+            } else {
+                timerInterval = setInterval(() => {
+                    elapsedSeconds += 1;
+                    renderTimer();
+                }, 1000);
+                btn.textContent = 'Pause Timer';
+            }
+        }
+        function resetTimer() {
+            if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+            elapsedSeconds = 0;
+            renderTimer();
+            document.getElementById('timer-btn').textContent = 'Start Timer';
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+            const k = e.key.toLowerCase();
+            if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); nextSlide(); }
+            else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prevSlide(); }
+            else if (k === 'n') { toggleNotes(); }
+            else if (k === 'g') { toggleGrid(); }
+            else if (k === 'a') { toggleGlossary(); }
+            else if (e.key === '?' || k === 'h') { toggleHelp(); }
+            else if (k === 'f') {
+                if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+                else document.exitFullscreen().catch(() => {});
+            } else if (e.key === 'Escape') {
+                toggleGrid(false); toggleGlossary(false); toggleHelp(false);
+                if (notesDrawer.classList.contains('open')) toggleNotes();
+            }
+        });
+
+        buildGrid();
+        const params = new URLSearchParams(window.location.search);
+        const startParam = parseInt(params.get('s') || '1', 10);
+        const revealParam = params.get('all') === '1';
+        const initialIndex = isNaN(startParam) ? 0 : Math.max(0, Math.min(totalSlides - 1, startParam - 1));
+        showSlide(initialIndex, revealParam);
+    </script>
+</body>
+</html>
